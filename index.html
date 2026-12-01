@@ -10,7 +10,6 @@
       --card-bg: #ffffff;
       --primary: #2b4c7e;
       --primary-light: #eef2f7;
-      --accent: #10b981;
       --text: #1e293b;
       --subtext: #64748b;
       --border: #e2e8f0;
@@ -29,13 +28,13 @@
     }
     .container {
       width: 100%;
-      max-width: 640px;
+      max-width: 680px;
     }
     header {
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
     h1 {
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       margin: 0 0 6px 0;
       color: var(--primary);
     }
@@ -45,10 +44,22 @@
       line-height: 1.5;
       margin: 0;
     }
+    .category-section {
+      margin-bottom: 22px;
+    }
+    .category-title {
+      font-size: 1rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 0 0 10px 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
     .tool-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .tool-card {
       display: block;
@@ -56,7 +67,7 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px 18px;
+      padding: 15px 18px;
       color: inherit;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
       transition: transform 0.15s ease, border-color 0.15s ease;
@@ -64,6 +75,15 @@
     .tool-card:hover {
       border-color: var(--primary);
       transform: translateY(-1px);
+    }
+    .tool-card.placeholder {
+      background: #f8fafc;
+      border-style: dashed;
+      cursor: default;
+    }
+    .tool-card.placeholder:hover {
+      border-color: var(--border);
+      transform: none;
     }
     .tool-top {
       display: flex;
@@ -73,22 +93,26 @@
       margin-bottom: 6px;
     }
     .tool-name {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: bold;
       color: var(--text);
     }
     .badge {
       font-size: 0.72rem;
       font-weight: bold;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: var(--primary-light);
       color: var(--primary);
       white-space: nowrap;
     }
-    .badge.green {
-      background: #ecfdf5;
-      color: #065f46;
+    .badge.amber {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .badge.muted {
+      background: #e2e8f0;
+      color: #475569;
     }
     .tool-desc {
       font-size: 0.85rem;
@@ -96,62 +120,75 @@
       line-height: 1.5;
       margin: 0;
     }
-    .tips {
-      margin-top: 18px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-size: 0.82rem;
-      color: var(--subtext);
-      line-height: 1.6;
-    }
-    .tips strong {
-      color: var(--text);
-    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>🧰 本地瀏覽器工具箱</h1>
-      <p class="subtitle">所有工具均於瀏覽器本機執行，檔案不會上傳至第三方伺服器；手機適合快速測試與互動，長音檔或大量運算建議在電腦執行。</p>
+      <h1>🧰 個人互動工具與筆記庫</h1>
+      <p class="subtitle">按主題分類收錄本地網頁工具與互動頁面，手機與電腦皆可直接開啟使用。</p>
     </header>
 
-    <div class="tool-list">
-      <a class="tool-card" href="cantonese_transcriber.html">
-        <div class="tool-top">
-          <span class="tool-name">🎙️ 廣東話錄音分段轉錄器</span>
-          <span class="badge green">分段 + 自動存檔</span>
-        </div>
-        <p class="tool-desc">支援 3 / 5 / 15 / 30 / 45 分鐘分段、靜音跳過、專有名詞提示詞、香港繁體轉換與中英夾雜測試音檔產生。</p>
-      </a>
+    <!-- 數學 -->
+    <section class="category-section">
+      <h2 class="category-title">📐 數學</h2>
+      <div class="tool-list">
+        <a class="tool-card" href="math_advanced.html">
+          <div class="tool-top">
+            <span class="tool-name">幾何軌跡互動探索工具</span>
+            <span class="badge">動畫 + 互動</span>
+          </div>
+          <p class="tool-desc">收錄多種幾何軌跡案例，支援動態演示與參數觀察，直觀理解軌跡生成規律。</p>
+        </a>
+      </div>
+    </section>
 
-      <a class="tool-card" href="m4a_to_wav.html">
-        <div class="tool-top">
-          <span class="tool-name">🔄 本地 M4A 轉 16kHz WAV 工具</span>
-          <span class="badge">解碼相容輔助</span>
+    <!-- 音樂 -->
+    <section class="category-section">
+      <h2 class="category-title">🎵 音樂</h2>
+      <div class="tool-list">
+        <div class="tool-card placeholder">
+          <div class="tool-top">
+            <span class="tool-name">音樂練習與聽力筆記專區</span>
+            <span class="badge muted">預留分類</span>
+          </div>
+          <p class="tool-desc">此分類已建立，日後可隨時掛載節拍器、指法練習或音樂賞析頁面。</p>
         </div>
-        <p class="tool-desc">當部分 M4A 檔在轉錄器出現解碼錯誤時，可於本機分段重採樣為標準 16kHz 單聲道 WAV 後再轉錄。</p>
-      </a>
+      </div>
+    </section>
 
-      <a class="tool-card" href="math_advanced.html">
-        <div class="tool-top">
-          <span class="tool-name">📐 幾何軌跡互動工具</span>
-          <span class="badge">動畫 + 探索</span>
+    <!-- 宗教 -->
+    <section class="category-section">
+      <h2 class="category-title">🕯️ 宗教</h2>
+      <div class="tool-list">
+        <a class="tool-card" href="bible_261201.html">
+          <div class="tool-top">
+            <span class="tool-name">261201 查經週：《迷霧中的晚餐——門徒的最後一夜》</span>
+            <span class="badge amber">互動角色卡 + 劇本 + 討論</span>
+          </div>
+          <p class="tool-desc">約翰福音 13–14 章體驗式查經頁面：內含特質盲選鎖定卡、耶穌與旁白總劇本、小組討論題目及四大尖銳難題急救包。</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- 其他 -->
+    <section class="category-section">
+      <h2 class="category-title">🗂️ 其他</h2>
+      <div class="tool-list">
+        <div class="tool-card placeholder">
+          <div class="tool-top">
+            <span class="tool-name">生活實驗與隨筆工具區</span>
+            <span class="badge muted">預留分類</span>
+          </div>
+          <p class="tool-desc">暫無公開掛載項目（語音轉錄實驗工具已暫時擱置）。</p>
         </div>
-        <p class="tool-desc">收錄多種幾何軌跡案例，支援動畫演示與互動探索，方便直觀觀察軌跡變化。</p>
-      </a>
-    </div>
-
-    <div class="tips">
-      <strong>使用小提醒：</strong>遇到較長錄音（例如 1～2 小時）時，建議先在 <strong>m4a_to_wav.html</strong> 分段轉成 16kHz WAV，再到 <strong>cantonese_transcriber.html</strong> 分段轉錄，會比一次整段處理更穩妥。
-    </div>
+      </div>
+    </section>
   </div>
 
   <!-- 頁面版本時間戳記 -->
-  <footer style="width: 100%; max-width: 640px; text-align: right; font-size: 0.72rem; color: #94a3b8; opacity: 0.65; margin-top: 16px; padding-right: 4px; user-select: none;">
-    最後更新時間: 26/11/20 11:31:00
+  <footer style="width: 100%; max-width: 680px; text-align: right; font-size: 0.72rem; color: #94a3b8; opacity: 0.65; margin-top: 8px; padding-right: 4px; user-select: none;">
+    最後更新時間: 26/12/01 12:09:00
   </footer>
 </body>
 </html>
