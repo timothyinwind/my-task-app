@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>261201 查經週｜《迷霧中的晚餐——門徒的最後一夜》</title>
+  <style>
+    :root {
+      --bg: #12151c;
+      --surface: #1b202b;
+      --surface-2: #242b3a;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.4);
+      --text: #f1f5f9;
+      --subtext: #94a3b8;
+      --border: #2e3748;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 760px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .back-btn {
+      text-decoration: none;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .event-tag {
+      font-size: 0.8rem;
+      color: var(--subtext);
+    }
+
+    .hero {
+      background: linear-gradient(145deg, #1e2433, #151922);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: 1.25rem;
+      margin: 0 0 6px 0;
+      color: #fbbf24;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--subtext);
+    }
+
+    /* 專區切換導覽列 */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--subtext);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 0.86rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .tab-btn.active {
+      background: var(--amber);
+      color: #111827;
+      border-color: var(--amber);
+    }
+
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      font-size: 1.02rem;
+      margin: 0 0 10px 0;
+      color: #fbbf24;
+    }
+    .card h3 {
+      font-size: 0.94rem;
+      margin: 14px 0 6px 0;
+      color: #fde68a;
+    }
+
+    .notice-box {
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      color: #fef3c7;
+    }
+
+    /* 角色選擇卡片網格 */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .role-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .role-card:hover {
+      border-color: var(--amber);
+      transform: translateY(-2px);
+    }
+    .role-card.host-card {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(160deg, #2a241b, #202634);
+    }
+    .role-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+    .role-card.host-card .role-badge {
+      background: var(--amber);
+      color: #111827;
+    }
+    .role-trait {
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .role-action {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: var(--amber);
+      text-align: right;
+    }
+
+    /* 已鎖定角色專屬視圖 */
+    .locked-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .locked-title {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #fbbf24;
+    }
+    .locked-pill {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: bold;
+    }
+    .cue-block {
+      background: var(--surface-2);
+      border-left: 3px solid var(--amber);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .cue-label {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #fbbf24;
+      margin-bottom: 4px;
+    }
+    .cue-line {
+      font-size: 0.96rem;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    /* 劇本排版 */
+    .stage-dir {
+      color: #93c5fd;
+      font-size: 0.86rem;
+      background: rgba(59, 130, 246, 0.1);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin: 8px 0;
+    }
+    .speaker {
+      font-weight: bold;
+      color: #fbbf24;
+      margin-top: 10px;
+    }
+    .dialogue {
+      margin: 2px 0 8px 0;
+      padding-left: 10px;
+      border-left: 2px solid #334155;
+    }
+    .pause-alert {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    /* 討論題目清單 */
+    .timeline-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+    }
+    .timeline-table th, .timeline-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .timeline-table th {
+      background: var(--surface-2);
+      color: #fbbf24;
+    }
+    .q-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface-2);
+      padding: 11px 13px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .q-item input[type="checkbox"] {
+      margin-top: 4px;
+      accent-color: var(--amber);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .q-item.done span {
+      text-decoration: line-through;
+      color: var(--subtext);
+    }
+
+    /* 四大難題手風琴 */
+    .faq-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .faq-q {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #fef3c7;
+      font-size: 0.94rem;
+      font-weight: bold;
+      text-align: left;
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .faq-a {
+      display: none;
+      padding: 0 16px 14px 16px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      border-top: 1px solid var(--border);
+    }
+    .faq-item.open .faq-a {
+      display: block;
+    }
+    .scripture-tag {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: rgba(16, 185, 129, 0.12);
+      border-left: 3px solid var(--green);
+      border-radius: 6px;
+      color: #a7f3d0;
+      font-size: 0.84rem;
+    }
+
+    .footer-bar {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+    .reset-link {
+      background: none;
+      border: none;
+      color: #475569;
+      font-size: 0.72rem;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <a href="index.html" class="back-btn">← 返回分類主頁</a>
+      <span class="event-tag">261201 查經週 · 約翰福音 13–14 章</span>
+    </div>
+
+    <div class="hero">
+      <h1>🕯️ 《迷霧中的晚餐——門徒的最後一夜》</h1>
+      <p>廣東話體驗版｜道具：一盞手提燈（或手機開電筒放於透明水樽底）。請先進入「角色互動卡」認領並鎖定你的角色。</p>
+    </div>
+
+    <!-- 同一頁面四個互動專區切換按鈕 -->
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('roles', this)">🎭 角色互動卡</button>
+      <button class="tab-btn" onclick="switchTab('script', this)">📜 總劇本（耶穌/旁白）</button>
+      <button class="tab-btn" onclick="switchTab('discussion', this)">💬 討論題目與流程</button>
+      <button class="tab-btn" onclick="switchTab('faq', this)">🧰 四大難題急救包</button>
+    </div>
+
+    <!-- 專區 1：角色互動卡 -->
+    <section id="panel-roles" class="panel active">
+      <div id="roleSelectView">
+        <div class="notice-box">
+          <strong>盲選與鎖定規則：</strong>組員互相推舉最符合以下性格特質的人；<strong>一旦點擊確認選定角色後，此頁面將鎖定該角色並不能更改</strong>，以保留冷場與錯愕的真實體驗。扮演「耶穌」或「旁白」者請直接點選下方對應專屬卡。
+        </div>
+        <div class="role-grid" id="roleGrid"></div>
+      </div>
+
+      <div id="roleLockedView" class="card" style="display:none;"></div>
+    </section>
+
+    <!-- 專區 2：總劇本（for 耶穌、旁白） -->
+    <section id="panel-script" class="panel">
+      <div class="card">
+        <h2>📜 總劇本（for 耶穌、旁白）</h2>
+        <p style="font-size:0.85rem; color:var(--subtext); margin-top:0;">
+          <strong>核心經文：</strong>約翰福音 13–14 章（主要對話為約 13:36–38、14:1–7，結尾接續 14:8、14:22、14:5、13:36 之門徒原話追問）<br>
+          <strong>控場秘訣：</strong>只有「耶穌」同「旁白／領會者」知道完整流程與下一句台詞，唔好俾眾門徒預先睇耶穌嘅下一句。
+        </p>
+
+        <h3>【序幕：建立「跟實耶穌就最安全」嘅習慣】（約 2 分鐘）</h3>
+        <div class="stage-dir">
+          舞台動作：全場熄燈，淨係得「耶穌」手上面揸住盞燈。所有門徒排成一排，每個人左手搭住前面個人嘅膊頭，合埋眼或者淨係望住前面，跟住耶穌喺房入面慢慢行一個圈，最後圍成一個大圓圈坐低。耶穌將盞燈放喺圓圈正中間。
+        </div>
+
+        <h3>【第一幕：黑夜入面嘅裂痕】（背景：約翰福音 13:1–35）</h3>
+        <div class="stage-dir">眾人圍住中間盞燈坐低，氣氛原本好安穩。</div>
+        <div class="speaker">旁白：</div>
+        <div class="dialogue">
+          三年喇。呢三年嚟，每日只要一擘大眼，你哋就見到耶穌。佢去邊，你哋就跟去邊；佢停低，你哋就跟住停低。你哋完全唔使自己搵路，因為佢就喺你哋眼前。但係今晚，喺耶路撒冷呢間樓房入面，氣氛突然間變得好唔尋常……啱啱，佢竟然跪喺地下幫你哋每一個洗腳；跟住，佢突然講咗句：「你哋中間有一個人要出賣我。」講完無耐，猶大就推開門，衝咗入出面嘅黑夜入面。
+        </div>
+        <div class="stage-dir">
+          【音效／動作】工作人員扮演猶大，突然急步衝出房外，大力「嘭」一聲閂埋度門，同時場內燈光再調暗少少。
+        </div>
+        <div class="speaker">旁白：</div>
+        <div class="dialogue">
+          度門閂埋咗。你哋連猶大去咗邊都未搞清楚，耶穌望住你哋，講出一句令所有人個心即刻沉一沉嘅說話：「細路仔，我仲有唔多嘅時間同你哋一齊；我去嘅地方，你哋唔能夠去。」
+        </div>
+        <div class="pause-alert">
+          【門徒互動時刻 1：不安嘅蔓延】眾門徒（A–H）互相對望，壓低聲線、此起彼落咁細細聲議論（約 10–15 秒，營造「成班人慌咗」嘅真實感）。
+        </div>
+
+        <h3>【第二幕：支點被抽走】（經文：約翰福音 13:36–38）</h3>
+        <div class="stage-dir">
+          耶穌企起身，拎起圓圈正中間嗰盞唯一嘅燈，行出圓圈外面，退後三步企喺陰影位，背對或者側對住大家。門徒中間即刻變得又黑又空蕩，議論聲漸漸停低。西門彼得本能地伸出手想捉住啲嘢，語氣好急。
+        </div>
+        <div class="speaker">西門彼得：</div>
+        <div class="dialogue">主啊，你去邊度呀？</div>
+        <div class="speaker">耶穌：（企喺暗處，聲音平靜但帶住距離感）</div>
+        <div class="dialogue">我去嘅地方，你依家唔能夠跟我去，但係遲啲你就會跟我去。</div>
+        <div class="stage-dir">
+          彼得企起身，想行前一步追過去，但被一道無形嘅界線擋住。佢唔甘心，拍住心口想用行動挽留。
+        </div>
+        <div class="speaker">西門彼得：</div>
+        <div class="dialogue">主啊，點解我依家唔能夠跟你去？我願意為你連命都唔要！</div>
+        <div class="speaker">耶穌：（轉過身，燈光照住耶穌塊面，但照唔到門徒；耶穌深深望住彼得）</div>
+        <div class="dialogue">你願意為我連命都唔要？我實實在在話你知，雞啼之前，你會三次唔認我。</div>
+        <div class="pause-alert">
+          彼得愣喺原地，臉上嘅自信瞬間瓦解，慢慢呆住坐返低。全場完全靜默 8 秒。唔好播音樂、唔好出旁白，等所有人喺黑暗入面硬食呢份窒息感。
+        </div>
+        <div class="speaker">旁白：</div>
+        <div class="dialogue">
+          空氣好似凝固咗一樣。彼得係門徒入面最衝鋒陷陣嘅領袖，連佢都會喺天光之前三次唔認主，咁其他人呢？跟咗耶穌三年，門徒放棄咗漁船、放棄咗稅關、放棄咗屋企人，將所有希望押晒喺耶穌身上。但依家，猶大走咗，耶穌要離開喇，連彼得都要跌倒……佢哋覺得腳下嘅地板正在崩塌，心中嘅恐懼同憂愁幾乎要將佢哋吞沒。
+        </div>
+        <div class="pause-alert">
+          【門徒互動時刻 2：集體嘅憂愁與失控】眾門徒（A–H）展現低落、迷惘嘅肢體語言（抱頭、嘆氣、茫然望地下），再次用細聲自言自語或同身邊人低語（約 10–15 秒）。
+        </div>
+
+        <h3>【第三幕：迷霧入面嘅追問與未完嘅疑問】（經文：約翰福音 14:1–8、14:22、14:5、13:36）</h3>
+        <div class="stage-dir">
+          耶穌環顧四周，依然企喺離大家幾步遠嘅地方，舉高少少手上面盞燈，照向大家，聲音再次響起。
+        </div>
+        <div class="speaker">耶穌：（語氣溫柔、堅定）</div>
+        <div class="dialogue">
+          你哋心入面唔好憂愁；你哋信神，亦都當信我。喺我父嘅屋企有好多住處；如果無嘅話，我一早就話咗俾你哋知啦。我去，原本就係為你哋預備地方。我若果去為你哋預備咗地方，就一定會再嚟接你哋到我嗰度去，我喺邊度，叫你哋亦都喺邊度。
+        </div>
+        <div class="stage-dir">
+          門徒望住遠處嘅燈光，個心好似定返少少，但眼神依然充滿疑問。下一秒，耶穌拋出一句令所有人完全接唔到嘅說話——
+        </div>
+        <div class="speaker">耶穌：（逐個望住每一個門徒對眼，語氣好肯定）</div>
+        <div class="dialogue">我去邊度，你哋知道；嗰條路，你哋亦都知道。</div>
+        <div class="pause-alert">
+          【關鍵冷場 6 秒】耶穌講完之後即刻收聲，靜靜望住大家。眾門徒你眼望我眼，面面相覷，但又無人敢舉手承認自己聽唔明。
+        </div>
+        <div class="speaker">旁白：</div>
+        <div class="dialogue">
+          門徒心入面一團亂。耶穌講嘅「父嘅屋企」喺邊度？佢話「你哋知道嗰條路」，但佢哋連目的地喺邊都唔知，又點會知道條路點行呢？大家都唔敢問，直到性格最耿直嘅多馬，終於忍唔住替所有人衝口而出——
+        </div>
+        <div class="speaker">多馬：（皺起眉頭，雙手一攤，喺極度嘅困惑同誠實之下打破沉默）</div>
+        <div class="dialogue">主啊，我哋連你去邊度都唔知，又點會知道嗰條路點行呢？</div>
+        <div class="stage-dir">
+          多馬講完之後，周圍嘅門徒紛紛點頭。耶穌呢個時候先一步一步行返入圓圈正中間，重新坐返喺門徒中間，將盞燈放返喺大家面前。
+        </div>
+        <div class="speaker">耶穌：（望住多馬，再環視喺場每一個門徒，語氣無比清晰、堅定）</div>
+        <div class="dialogue">
+          我就是道路、真理、生命；如果唔係藉住我，無一個人能夠去到父嗰度。你哋若果認識我，亦都會認識我嘅父。由今日開始，你哋認識佢，並且已經見到佢喇。
+        </div>
+        <div class="stage-dir">
+          【四重聖經疑問連環結尾】現場燈光依然昏暗，無人因為呢句話而即刻「開竅」。反而，心入面嘅疑問一個接一個湧出嚟，四位門徒輪流望向耶穌追問——
+        </div>
+        <div class="dialogue">
+          <strong>1. 門徒 C（腓力）（約 14:8）：</strong>「主啊，將父顯俾我哋睇，我哋就知足喇！」<br>
+          <strong>2. 門徒 H（達太／非賣主的猶大）（約 14:22）：</strong>「主啊，點解你要向我哋顯現，而唔向世人顯現呢？」<br>
+          <strong>3. 多馬（重回約 14:5）：</strong>「主啊，我哋連你去邊度都唔知，又點會知道嗰條路點行呢？」<br>
+          <strong>4. 西門彼得（重回約 13:36）：</strong>「主啊，你究竟去邊度呀？點解我依家唔能夠跟你去？」
+        </div>
+        <div class="pause-alert">
+          四個人問完之後，四個人同時望實耶穌。耶穌唔再回答，只係安靜、深情咁望住佢哋每一個。全場定格 3 秒。
+        </div>
+        <div class="speaker">旁白（留白銜接）：</div>
+        <div class="dialogue">
+          門徒依然無一張地圖喺手，亦都唔知聽日太陽升起之後會發生乜嘢事。就算耶穌啱啱先講完「我就是道路、真理、生命」，門徒聽完之後其實仲係未明，每個人都仲係好似耶穌無答過佢哋一樣，繼續追問落去……
+        </div>
+        <div class="stage-dir">旁白停頓，維持微暗燈光，直接銜接進入小組討論。</div>
+      </div>
+    </section>
+
+    <!-- 專區 3：討論題目與流程 -->
+    <section id="panel-discussion" class="panel">
+      <div class="card">
+        <h2>⏱️ 一、 60 分鐘查經週時間分配</h2>
+        <table class="timeline-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">時間</th>
+              <th style="width:24%;">環節</th>
+              <th>領會者重點操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>00–08 分鐘 (8 mins)</td>
+              <td>破冰與盲選角色</td>
+              <td>打開特質卡，請組員互相推舉最像該特質的人；選定鎖定後認領門徒。多於 10 人者作為「無名門徒」參與互動與附和。</td>
+            </tr>
+            <tr>
+              <td>08–20 分鐘 (12 mins)</td>
+              <td>體驗式話劇演繹</td>
+              <td>熄燈、跟隨耶穌繞圈建立安全感 → 演繹三幕劇（抽離燈光、冷場 6–8 秒、門徒低語、四重聖經疑問連環結尾）→ 留白銜接。</td>
+            </tr>
+            <tr>
+              <td>20–48 分鐘 (28 mins)</td>
+              <td>小組深度討論</td>
+              <td>由「演繹感受」→「經文張力」→「現實與事奉迷茫及應對」→「解答四大尖銳難題（口袋急救包）」。</td>
+            </tr>
+            <tr>
+              <td>48–60 分鐘 (12 mins)</td>
+              <td>總結與分組祈禱</td>
+              <td>整合組員分享，帶出「耶穌的離開本身就是道路」嘅核心洞見，最後兩三個人一組互相祈禱。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>💬 二、 小組討論問題（點擊可勾選進度）</h2>
+
+        <h3>第一階段：演繹體驗與情緒感受（約 6 分鐘）</h3>
+        <label class="q-item" onclick="toggleDone(this)"><input type="checkbox"><span>1. 啱啱耶穌拎走盞燈、退後到陰影處嗰陣，你坐喺黑漆漆入面，身體同個心最真實嘅反應係乜嘢？</span></label>
+        <label class="q-item" onclick="toggleDone(this)"><input type="checkbox"><span>2. 當耶穌講「我去邊度，你哋知道；嗰條路，你哋亦都知道」然後停低望住大家嗰 6 秒，你心入面其實諗緊乜？點解無人敢第一時間出聲？</span></label>
+        <label class="q-item" onclick="toggleDone(this)"><input type="checkbox"><span>3. 頭先大家推舉你做嗰位門徒，呢種性格特質喺面對突變嗰陣，點樣令你更加痛苦或者更加迷惘？</span></label>
+
+        <h3>第二階段：經文觀察與「未明」的真實（約 7 分鐘）</h3>
+        <label class="q-item" onclick="toggleDone(this)"><input type="checkbox"><span>1. 最後四位門徒連環追問完之後，你覺得佢哋當時係咪真係未明、好似耶穌無答過佢哋一樣？呢種「未明」同「好似無答案」喺當刻對佢哋嚟講係真定假？點解？</span></label>
+        <label class="q-item" onclick="toggleDone(this)"><input type="checkbox"><span>2. 門徒之所以問「點行」，正正係因為耶穌話要「離開」；但如果耶穌話「我就是道路」，而佢又要離開，咁豈唔係「無晒路行」？你點理解呢個張力？</span></label>
+
+        <h3>第三階段：現實生活與事奉處境的迷茫及應對（約 15 分鐘）</h3>
+        <label class="q-item" onclick="toggleDone(this)"><input type="checkbox"><span>1. <strong>現實生活：</strong>喺你最近嘅現實生活入面（例如工作、家庭、前路、健康），有冇試過好似門徒咁，原本習慣咗嘅「既定路徑」突然斷咗——好似神拎走咗你眼前盞燈，令你有種「抓沙抓唔著」嘅迷茫？</span></label>
+        <label class="q-item" onclick="toggleDone(this)"><input type="checkbox"><span>2. <strong>教會／事奉處境：</strong>喺教會、團契或者事奉崗位入面，幾時會令你最想好似多馬／腓力咁問「主啊，我哋連你去邊度都唔知，又點會知道嗰條路點行呢？」或「將父顯俾我哋睇」？</span></label>
+        <label class="q-item" onclick="toggleDone(this)"><input type="checkbox"><span>3. <strong>實際應對：</strong>當我哋發現神無俾一張「詳細地圖」我哋，而係要我哋喺睇唔清前路嘅情況下繼續行落去，你覺得可以點樣實際應對呢份不安？（例如：點樣放下習慣嘅「解難模式」，喺日常生活或者事奉團隊入面學習「擁抱未知」同「抓緊耶穌」？）</span></label>
+      </div>
+
+      <div class="card">
+        <h2>🙏 四、 組長最後收結與祈禱（約 12 分鐘）</h2>
+        <h3>1. 總結核心亮光（約 5 分鐘）</h3>
+        <ul style="padding-left:20px; margin:6px 0;">
+          <li>多謝大家坦白分享自己喺現實同教會／事奉入面「抓沙抓唔著」嘅迷茫。門徒當晚同我哋一樣，習慣咗「眼見為實」同既有路徑，所以面對耶穌要離開時會咁慌張。</li>
+          <li>點解耶穌又要離開，又話自己係道路？因為喺約翰福音入面，耶穌嘅「離開」（上十字架、受死、復活）本身，就係為我哋開通返去天父嗰度嘅唯一道路。</li>
+          <li>神允許我哋經歷睇唔清全局嘅迷霧，放下習慣咗嘅「解難模式」，唔係要丟低我哋，而係邀請我哋學習擁抱未知——因為路唔係一張地圖，路係耶穌自己。就算當刻仲未完全睇得明，好多真理都係行過去、經歷過之後，先至會慢慢明白。</li>
+        </ul>
+        <h3>2. 分組祈禱（約 7 分鐘）</h3>
+        <p style="margin:6px 0 0 0; font-size:0.9rem;">
+          邀請組員按著剛才分享嘅「現實迷茫」或「事奉迷茫」，兩三個人一組互相祈禱——唔需要求神即刻俾一張地圖，而係求神賜下喺迷霧中依然信靠祂自己（道路）嘅平安與同行力量。
+        </p>
+      </div>
+    </section>
+
+    <!-- 專區 4：四大尖銳難題急救包 -->
+    <section id="panel-faq" class="panel">
+      <div class="card">
+        <h2>🧰 三、 四大尖銳難題「口袋急救包」</h2>
+        <div class="notice-box">
+          <strong>使用原則：</strong>不說教、有聖經同路人支持。先肯定問題重量，唔急住畀標準答案；邊位問到邊題，先點擊展開對應經文同路人故事陪伴。
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>1. 「苦難係咪上帝刻意安排／要求我哋承擔，為咗成就更美好嘅事？」</span>
+            <span>＋</span>
+          </button>
+          <div class="faq-a">
+            <p><strong>回應方向：</strong>區分「苦難嘅源頭（世界破碎、罪惡、無常）」與「神喺苦難入面開出嘅道路」。神唔係冷血操盤手，苦難本身唔係美好，但因為耶穌走入風暴（上十字架），苦難唔再係死胡同。</p>
+            <div class="scripture-tag">
+              <strong>經文與同路人：</strong>約翰福音 11:35（拉撒路墓前「耶穌哭了」，證明神自己都會為破碎心痛）＋ 以賽亞書 43:2（「你從水中經過，我必與你同在」——神應許陪行，唔係製造苦難）。
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>2. 「我要嘅係具體方向（地圖），唔係抽象嘅『耶穌就是道路』，實際到底點跟？」</span>
+            <span>＋</span>
+          </button>
+          <div class="faq-a">
+            <p><strong>回應方向：</strong>森林迷路時，有時候導遊唔會俾全圖，而係要你望實佢、行下一步。喺現實同做決定時，唔再淨係問「點樣最安全／最著數」，而係問「如果耶穌喺度，佢會用咩愛同誠實去面對呢個人／呢件事？」</p>
+            <div class="scripture-tag">
+              <strong>經文與同路人：</strong>詩篇 119:105（「你的話是我腳前的燈」——油燈只照亮腳前一步，唔係一百米外嘅地圖）＋ 出埃及記 13:21（雲柱火柱帶領以色列人喺曠野一步步跟隨）。
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>3. 「連彼得都會三次唔認主，我哋喺迷茫入面軟弱、懷疑、想放棄，係咪代表信心好差、好失敗？」</span>
+            <span>＋</span>
+          </button>
+          <div class="faq-a">
+            <p><strong>回應方向：</strong>迷茫時感到驚同懷疑係人性自然反應，唔係罪。耶穌預言彼得跌倒後，緊接住就講「你哋心入面唔好憂愁」。承認「我唔得、我好迷惘」，反而係唔再靠自己死頂、開始依靠恩典嘅起點。</p>
+            <div class="scripture-tag">
+              <strong>經文與同路人：</strong>馬可福音 9:24（父親喊住講「我信！但我信不足，求主幫助」，耶穌無責備佢信心細）＋ 路加福音 22:31–32（耶穌一早為彼得祈求，並預備佢回頭後堅固弟兄）。
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+            <span>4. 「祈禱好似無回應、神好似完全唔見人（拎走盞燈行開咗），咁點樣『捉緊佢』？」</span>
+            <span>＋</span>
+          </button>
+          <div class="faq-a">
+            <p><strong>回應方向：</strong>「捉緊」唔係指一定要好亢奮或感覺到強烈同在；當神好似沉默、自己無力伸手嗰陣，依然留喺度、唔走開，甚至同身邊弟兄姊妹講句「我好迷惘」，就已經係喺群體入面捉緊緊。</p>
+            <div class="scripture-tag">
+              <strong>經文與同路人：</strong>詩篇 13:1（大衛崩潰問「你忘記我要到幾時呢？」——聖經允許人向神講真話）＋ 約伯記 23:8–10（約伯話「我往前行，他不在那裡……然而他知道我所行的路」——就算我睇唔見佢，佢依然睇得見我）。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-bar">
+      <button type="button" class="reset-link" onclick="adminResetRole()">領會者重置本機角色鎖定</button>
+      <span>最後更新時間: 26/12/01 12:09:00</span>
+    </div>
+  </div>
+
+<script>
+  const ROLES = [
+    {
+      id: 'jesus',
+      isHost: true,
+      badge: '核心帶領角色 · 耶穌',
+      trait: '【直接認領】耶穌（手持唯一光源、掌控節奏與冷場停頓）',
+      name: '耶穌',
+      cues: [
+        { label: '序幕動作', line: '全場熄燈，手揸盞燈帶所有門徒慢行一圈後圍成大圓圈坐低，將燈放喺圓圈正中間。' },
+        { label: '第二幕動作（抽離燈光）', line: '企起身拎起圓圈正中間盞燈，行出圓圈外面退後三步企喺陰影位，背對或側對大家。' },
+        { label: '第二幕第一句（回應彼得）', line: '「我去嘅地方，你依家唔能夠跟我去，但係遲啲你就會跟我去。」' },
+        { label: '第二幕第二句（轉身望實彼得，燈光照面）', line: '「你願意為我連命都唔要？我實實在在話你知，雞啼之前，你會三次唔認我。」（講完後全場靜默 8 秒）' },
+        { label: '第三幕第一句（舉高少少燈照向大家，溫柔堅定）', line: '「你哋心入面唔好憂愁；你哋信神，亦都當信我。喺我父嘅屋企有好多住處；如果無嘅話，我一早就話咗俾你哋知啦。我去，原本就係為你哋預備地方。我若果去為你哋預備咗地方，就一定會再嚟接你哋到我嗰度去，我喺邊度，叫你哋亦都喺邊度。」' },
+        { label: '第三幕第二句（逐個望住門徒對眼，拋出震撼句）', line: '「我去邊度，你哋知道；嗰條路，你哋亦都知道。」（講完即刻收聲，關鍵冷場 6 秒！）' },
+        { label: '第三幕第三句（多馬問完後，行返入圓圈中間坐低放低燈）', line: '「我就是道路、真理、生命；如果唔係藉住我，無一個人能夠去到父嗰度。你哋若果認識我，亦都會認識我嘅父。由今日開始，你哋認識佢，並且已經見到佢喇。」' },
+        { label: '全劇結尾動作', line: '聽完四位門徒連環追問後唔再回答，只係安靜、深情咁望住佢哋每一個（全場定格 3 秒）。' }
+      ]
+    },
+    {
+      id: 'narrator',
+      isHost: true,
+      badge: '核心帶領角色 · 旁白／領會者',
+      trait: '【直接認領】旁白／領會者（鋪陳氣氛、提示全場靜默秒數、帶領討論）',
+      name: '旁白／領會者',
+      cues: [
+        { label: '第一幕開場旁白', line: '「三年喇。呢三年嚟，每日只要一擘大眼，你哋就見到耶穌。佢去邊，你哋就跟去邊；佢停低，你哋就跟住停低。你哋完全唔使自己搵路，因為佢就喺你哋眼前。但係今晚，喺耶路撒冷呢間樓房入面，氣氛突然間變得好唔尋常……啱啱，佢竟然跪喺地下幫你哋每一個洗腳；跟住，佢突然講咗句：『你哋中間有一個人要出賣我。』講完無耐，猶大就推開門，衝咗入出面嘅黑夜入面。」' },
+        { label: '猶大關門音效後旁白', line: '「度門閂埋咗。你哋連猶大去咗邊都未搞清楚，耶穌望住你哋，講出一句令所有人個心即刻沉一沉嘅說話：『細路仔，我仲有唔多嘅時間同你哋一齊；我去嘅地方，你哋唔能夠去。』」（提示門徒低語 10–15 秒）' },
+        { label: '第二幕彼得跌倒＋靜默 8 秒後旁白', line: '「空氣好似凝固咗一樣。彼得係門徒入面最衝鋒陷陣嘅領袖，連佢都會喺天光之前三次唔認主，咁其他人呢？跟咗耶穌三年，門徒放棄咗漁船、放棄咗稅關、放棄咗屋企人，將所有希望押晒喺耶穌身上。但依家，猶大走咗，耶穌要離開喇，連彼得都要跌倒……佢哋覺得腳下嘅地板正在崩塌，心中嘅恐懼同憂愁幾乎要將佢哋吞沒。」（提示門徒低語 10–15 秒）' },
+        { label: '第三幕關鍵冷場 6 秒後旁白', line: '「門徒心入面一團亂。耶穌講嘅『父嘅屋企』喺邊度？佢話『你哋知道嗰條路』，但佢哋連目的地喺邊都唔知，又點會知道條路點行呢？大家都唔敢問，直到性格最耿直嘅多馬，終於忍唔住替所有人衝口而出——」' },
+        { label: '全劇結尾定格 3 秒後旁白（留白銜接討論）', line: '「門徒依然無一張地圖喺手，亦都唔知聽日太陽升起之後會發生乜嘢事。就算耶穌啱啱先講完『我就是道路、真理、生命』，門徒聽完之後其實仲係未明，每個人都仲係好似耶穌無答過佢哋一樣，繼續追問落去……」' }
+      ]
+    },
+    {
+      id: 'peter',
+      isHost: false,
+      badge: '核心追問卡 1',
+      trait: '行動派領袖、熱血衝動、口快過腦，遇到危機第一反應係「衝出去解決問題」，最怕自己無能為力。',
+      name: '西門彼得',
+      cues: [
+        { label: '第二幕第一句（耶穌拎燈行開時，語氣好急）', line: '「主啊，你去邊度呀？」' },
+        { label: '第二幕第二句（行前一步被無形界線擋住，拍心口表忠）', line: '「主啊，點解我依家唔能夠跟你去？我願意為你連命都唔要！」（聽完耶穌下一句之後，大受打擊，呆住坐低）' },
+        { label: '【全劇結尾｜第四個（最後一個）追問（約 13:36）】多馬問完之後，唔甘心地追問', line: '「主啊，你究竟去邊度呀？點解我依家唔能夠跟你去？」' }
+      ]
+    },
+    {
+      id: 'thomas',
+      isHost: false,
+      badge: '核心追問卡 2',
+      trait: '誠實、敢言、唔鍾意扮識，當成班人聽唔明但又唔敢出聲嗰陣，會成為第一個舉手講真話嘅人。',
+      name: '多馬',
+      cues: [
+        { label: '第三幕打破冷場（耶穌講完「嗰條路你哋亦都知道」冷場 6 秒＋旁白提示後，皺眉雙手一攤）', line: '「主啊，我哋連你去邊度都唔知，又點會知道嗰條路點行呢？」' },
+        { label: '【全劇結尾｜第三個接力追問（約 14:5）】達太問完之後，再次誠實追問', line: '「主啊，我哋連你去邊度都唔知，又點會知道嗰條路點行呢？」' }
+      ]
+    },
+    {
+      id: 'disciple_a',
+      isHost: false,
+      badge: '特質盲選卡 A',
+      trait: '重感情、細心、對人嘅情緒好敏感，平時最鍾意黐實核心人物或者好朋友，一旦關係有變會好易心碎。',
+      name: '門徒 A（約翰）',
+      cues: [
+        { label: '互動時刻 1（猶大走後，壓低聲線細細聲議論）', line: '「頭先耶穌話有人要出賣佢……猶大就咁衝咗出去，究竟發生緊乜嘢事？」' },
+        { label: '互動時刻 2（彼得垮掉後，低語）', line: '「點解連彼得都會三次唔認主？我以為我哋已經好愛主……」' },
+        { label: '結尾反應', line: '聽住四位門徒追問時，皺眉點頭附和，眼神迷惘望住耶穌。' }
+      ]
+    },
+    {
+      id: 'disciple_b',
+      isHost: false,
+      badge: '特質盲選卡 B',
+      trait: '務實、接地氣、有「大哥哥／大姐姐」風範，平時最識照顧身邊人嘅起居飲食同實際需要，習慣腳踏實地跟住大隊行。',
+      name: '門徒 B（安得烈）',
+      cues: [
+        { label: '互動時刻 1（猶大走後，壓低聲線議論）', line: '「佢話『唔能夠去』係咩意思？我哋三年嚟日日都跟實佢㗎喎！」' },
+        { label: '互動時刻 2（彼得垮掉後，低語）', line: '「如果耶穌真係走咗，我哋呢班人聽日開始要去邊？返去打魚咩？」' },
+        { label: '結尾反應', line: '聽住四位門徒追問時，嘆氣、望向身邊門徒，表現出對前路嘅無奈。' }
+      ]
+    },
+    {
+      id: 'disciple_c',
+      isHost: false,
+      badge: '特質盲選卡 C',
+      trait: '理性、講求邏輯、習慣要「眼見為實」同睇得見嘅證據，做任何決定之前都想睇清楚路線圖同數據先安心。',
+      name: '門徒 C（腓力）',
+      cues: [
+        { label: '互動時刻 1（猶大走後，壓低聲線議論）', line: '「去邊度都好，起碼講清楚係邊個城市、幾時出發呀……」' },
+        { label: '互動時刻 2（彼得垮掉後，低語）', line: '「完全睇唔到前面有咩路，好似伸手抓沙咁，乜都捉唔住。」' },
+        { label: '【全劇結尾｜第一個衝出嚟追問（約 14:8）】耶穌講完「已經見到佢喇」之後，忍不住衝口而出', line: '「主啊，將父顯俾我哋睇，我哋就知足喇！」' }
+      ]
+    },
+    {
+      id: 'disciple_d',
+      isHost: false,
+      badge: '特質盲選卡 D',
+      trait: '精明、有規劃能力、識計數，做嘢講求回報同明確目標；一旦原本嘅全盤計劃被打亂，就會覺得好無所適從。',
+      name: '門徒 D（馬太）',
+      cues: [
+        { label: '互動時刻 1（猶大走後，壓低聲線議論）', line: '「我放棄晒所有嘢跟佢嚟耶路撒冷，唔係以為佢要作王㗎咩？點解突然話要走？」' },
+        { label: '互動時刻 2（彼得垮掉後，低語）', line: '「個計劃好似突然間全部打亂晒，我完全唔知下一步點算。」' },
+        { label: '結尾反應', line: '聽住四位門徒追問時，雙手交叉或抱頭，顯得全盤預算被打亂嘅焦慮。' }
+      ]
+    },
+    {
+      id: 'disciple_e',
+      isHost: false,
+      badge: '特質盲選卡 E',
+      trait: '性格剛烈、有義氣、好勝心強，遇到問題習慣「硬碰硬」去保護身邊人，唔鍾意認輸或者承認自己軟弱。',
+      name: '門徒 E（雅各）',
+      cues: [
+        { label: '互動時刻 1（猶大走後，壓低聲線議論）', line: '「邊個敢搞耶穌？我哋唔會俾人帶走佢嘅！」' },
+        { label: '互動時刻 2（彼得垮掉後，低語）', line: '「連彼得都話會跌倒……原來我哋自己根本乜都保唔住。」' },
+        { label: '結尾反應', line: '聽住四位門徒追問時，緊抿嘴唇、望住耶穌，顯得既不甘心又無力。' }
+      ]
+    },
+    {
+      id: 'disciple_f',
+      isHost: false,
+      badge: '特質盲選卡 F',
+      trait: '單純、直率、無乜機心，唔鍾意複雜嘅計算，淨係想簡簡單單跟住一個信得過嘅人行。',
+      name: '門徒 F（拿但業）',
+      cues: [
+        { label: '互動時刻 1（猶大走後，壓低聲線議論）', line: '「點解今晚個氣氛咁怪？我個心好唔安樂。」' },
+        { label: '互動時刻 2（彼得垮掉後，低語）', line: '「我唔想自己搵路，我淨係想繼續跟住佢行咋……」' },
+        { label: '結尾反應', line: '聽住四位門徒追問時，輕輕搖頭或嘆氣，表現單純想跟隨卻唔明嘅困惑。' }
+      ]
+    },
+    {
+      id: 'disciple_g',
+      isHost: false,
+      badge: '特質盲選卡 G',
+      trait: '熱血、有抱負、關心社會或大局，期待見到翻天覆地嘅改變；如果事情發展唔符合自己嘅宏大理想，就會感到好困惑。',
+      name: '門徒 G（奮銳黨的西門）',
+      cues: [
+        { label: '互動時刻 1（猶大走後，壓低聲線議論）', line: '「呢個時候離開？出面羅馬兵同祭司長仲虎視眈眈緊喎！」' },
+        { label: '互動時刻 2（彼得垮掉後，低語）', line: '「如果唔係用武力、又唔係喺度作王，咁我哋到底喺度等緊乜嘢？」' },
+        { label: '結尾反應', line: '聽住四位門徒追問時，眉頭深鎖，望向耶穌尋求大局答案。' }
+      ]
+    },
+    {
+      id: 'disciple_h',
+      isHost: false,
+      badge: '特質盲選卡 H',
+      trait: '比較內斂、安靜、容易感性同焦慮，遇到突發危機或者環境變黑、變混亂嘅時候，會好自然想搵身邊人依靠。',
+      name: '門徒 H（達太／非賣主的猶大）',
+      cues: [
+        { label: '互動時刻 1（猶大走後，壓低聲線議論）', line: '「你聽唔聽得明耶穌講緊乜？我好驚……」' },
+        { label: '互動時刻 2（彼得垮掉後，低語）', line: '「好黑……無咗盞燈，我連隔離係邊個都睇唔清楚。」' },
+        { label: '【全劇結尾｜第二個接力追問（約 14:22）】腓力問完之後，接住問', line: '「主啊，點解你要向我哋顯現，而唔向世人顯現呢？」' }
+      ]
+    }
+  ];
+
+  const STORAGE_KEY = 'bible_261201_locked_role';
+
+  function renderRoleCards() {
+    const grid = document.getElementById('roleGrid');
+    grid.innerHTML = ROLES.map(r => `
+      <div class="role-card ${r.isHost ? 'host-card' : ''}" onclick="confirmSelectRole('${r.id}')">
+        <div>
+          <span class="role-badge">${r.badge}</span>
+          <div class="role-trait">${r.trait}</div>
+        </div>
+        <div class="role-action">點擊認領並鎖定 →</div>
+      </div>
+    `).join('');
+  }
+
+  window.confirmSelectRole = function(roleId) {
+    const role = ROLES.find(r => r.id === roleId);
+    if (!role) return;
+    const ok = confirm(`確定要認領「${role.badge}」嗎？\n\n一旦選定後將立即鎖定，不能再更改或查看其他角色卡。`);
+    if (!ok) return;
+    localStorage.setItem(STORAGE_KEY, roleId);
+    showLockedRole(roleId);
+  };
+
+  function showLockedRole(roleId) {
+    const role = ROLES.find(r => r.id === roleId);
+    if (!role) return;
+
+    document.getElementById('roleSelectView').style.display = 'none';
+    const lockedView = document.getElementById('roleLockedView');
+    lockedView.style.display = 'block';
+
+    lockedView.innerHTML = `
+      <div class="locked-header">
+        <div>
+          <div style="font-size:0.8rem; color:var(--subtext);">${role.badge}</div>
+          <div class="locked-title">你的角色：${role.name}</div>
+        </div>
+        <span class="locked-pill">🔒 已鎖定角色（不可更改）</span>
+      </div>
+      <div class="notice-box" style="margin-bottom:14px;">
+        <strong>角色特質：</strong>${role.trait}<br>
+        <span style="font-size:0.8rem; color:#fde68a;">提示：請只專注自己的台詞與反應，不要偷看耶穌的下一句。</span>
+      </div>
+      ${role.cues.map(c => `
+        <div class="cue-block">
+          <div class="cue-label">${c.label}</div>
+          <div class="cue-line">${c.line}</div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  window.switchTab = function(tabName, btnEl) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btnEl.classList.add('active');
+    document.getElementById('panel-' + tabName).classList.add('active');
+  };
+
+  window.toggleDone = function(labelEl) {
+    const cb = labelEl.querySelector('input[type="checkbox"]');
+    if (cb.checked) {
+      labelEl.classList.add('done');
+    } else {
+      labelEl.classList.remove('done');
+    }
+  };
+
+  window.adminResetRole = function() {
+    if (confirm('【領會者專用】確定要解除本機的角色鎖定並重新選擇嗎？')) {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('roleLockedView').style.display = 'none';
+      document.getElementById('roleSelectView').style.display = 'block';
+    }
+  };
+
+  // 初始化檢查是否已鎖定角色
+  renderRoleCards();
+  const savedRole = localStorage.getItem(STORAGE_KEY);
+  if (savedRole) {
+    showLockedRole(savedRole);
+  }
+</script>
+</body>
+</html>
