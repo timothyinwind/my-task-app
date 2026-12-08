@@ -3,21 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>雙滾輪轉 Key 工具（Chromatic & Ionian）</title>
+  <title>雙滾輪轉 Key 工具</title>
   <style>
     :root {
-      --bg: #0f141c;
-      --surface: #18202c;
-      --surface-2: #222c3d;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #21262d;
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.14);
-      --ionian: #f59e0b;
-      --ionian-soft: rgba(245, 158, 11, 0.16);
+      --ionian-bg: rgba(245, 158, 11, 0.24);
       --ionian-border: rgba(245, 158, 11, 0.55);
-      --text: #f1f5f9;
-      --subtext: #94a3b8;
-      --border: #2c384d;
-      --row-h: 52px;
+      --text: #f0f6fc;
+      --subtext: #8b949e;
+      --border: #30363d;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -32,7 +30,6 @@
       flex-direction: column;
     }
 
-    /* 頂部工具列 */
     .top-bar {
       display: flex;
       align-items: center;
@@ -55,91 +52,34 @@
       white-space: nowrap;
     }
     .page-title {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: bold;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
-    .acc-btn {
+    .flip-btn {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
       font-size: 0.8rem;
       font-weight: bold;
       cursor: pointer;
       white-space: nowrap;
     }
-    .acc-btn.toggled {
-      background: var(--ionian-soft);
+    .flip-btn.active {
+      background: var(--ionian-bg);
       color: #fbbf24;
       border-color: var(--ionian-border);
     }
 
-    /* 左右 Key 選擇與 Ionian 摘要列 */
-    .controls-bar {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-    .key-box {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .key-box.right {
-      align-items: flex-end;
-    }
-    .key-label {
-      font-size: 0.7rem;
-      color: var(--subtext);
-    }
-    .key-select {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 4px 8px;
-      font-size: 0.88rem;
-      font-weight: bold;
-      min-width: 78px;
-    }
-    .scale-mini {
-      font-size: 0.68rem;
-      color: #fbbf24;
-      line-height: 1.25;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .mid-badge {
-      font-size: 0.72rem;
-      font-weight: bold;
-      color: var(--ionian);
-      background: var(--ionian-soft);
-      border: 1px solid var(--ionian-border);
-      padding: 4px 8px;
-      border-radius: 999px;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    /* 佔滿剩餘高度嘅三欄滾輪區（左滾輪｜中間 Ionian 標記｜右滾輪） */
+    /* 佔滿剩餘版面嘅三欄滾輪區：左滾輪｜固定 Ionian 底色標記｜右滾輪 */
     .wheel-stage {
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 1fr 84px 1fr;
+      grid-template-columns: 1fr 72px 1fr;
       position: relative;
-      background: var(--bg);
     }
     .wheel-col {
       position: relative;
@@ -149,9 +89,7 @@
       user-select: none;
       cursor: grab;
     }
-    .wheel-col:active {
-      cursor: grabbing;
-    }
+    .wheel-col:active { cursor: grabbing; }
     .wheel-track {
       position: absolute;
       left: 0;
@@ -159,90 +97,48 @@
       top: 0;
       will-change: transform;
     }
-    .wheel-item {
-      height: var(--row-h);
+    .wheel-cell {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: 1.05rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      color: #64748b;
-      transition: color 0.1s ease, transform 0.1s ease;
+      color: var(--text);
     }
-    .wheel-item.ionian-hit {
-      color: #fef3c7;
-    }
-    .wheel-item.centered {
-      color: #ffffff;
-      font-size: 1.45rem;
-      transform: scale(1.04);
+    .wheel-cell.ionian-hit {
+      background: var(--ionian-bg);
     }
 
-    /* 中間 Ionian 指示欄 */
-    .center-axis {
-      display: flex;
-      flex-direction: column;
+    /* 固定唔郁嘅中間 Ionian 標記欄（13 格對應 13 粒音） */
+    .ionian-mid-col {
+      display: grid;
+      grid-template-rows: repeat(13, 1fr);
       height: 100%;
       border-left: 1px solid var(--border);
       border-right: 1px solid var(--border);
-      background: rgba(24, 32, 44, 0.75);
+      background: var(--surface);
       pointer-events: none;
-      position: relative;
       z-index: 2;
     }
-    .axis-row {
-      flex: 1;
+    .mid-slot {
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 0.72rem;
-      font-weight: bold;
-      color: transparent;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.08);
+      font-weight: 700;
+      color: var(--subtext);
+      border-bottom: 1px solid rgba(48, 54, 61, 0.45);
     }
-    .axis-row.active-ionian {
-      color: #fbbf24;
-      background: rgba(245, 158, 11, 0.09);
-    }
-
-    /* 上下漸層遮罩 */
-    .fade-top, .fade-bottom {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 18%;
-      pointer-events: none;
-      z-index: 3;
-    }
-    .fade-top {
-      top: 0;
-      background: linear-gradient(to bottom, var(--bg), rgba(15, 20, 28, 0));
-    }
-    .fade-bottom {
-      bottom: 0;
-      background: linear-gradient(to top, var(--bg), rgba(15, 20, 28, 0));
+    .mid-slot:last-child { border-bottom: none; }
+    .mid-slot.ionian-hit {
+      background: var(--ionian-bg);
+      color: #fde68a;
     }
 
-    /* 中央對齊橫線 */
-    .focus-band {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: var(--row-h);
-      transform: translateY(-50%);
-      border-top: 2px solid var(--accent);
-      border-bottom: 2px solid var(--accent);
-      background: rgba(56, 189, 248, 0.06);
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .tiny-footer {
+    .footer-bar {
       padding: 4px 12px;
       font-size: 0.68rem;
-      color: #64748b;
+      color: var(--subtext);
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: flex;
@@ -255,316 +151,228 @@
   <div class="top-bar">
     <a href="index.html" class="back-link">← 主頁</a>
     <span class="page-title">🎹 雙滾輪轉 Key</span>
-    <button type="button" id="accToggleBtn" class="acc-btn" onclick="toggleAccidentalMode()">♯/♭ 反轉：預設</button>
-  </div>
-
-  <div class="controls-bar">
-    <div class="key-box">
-      <label class="key-label" for="leftRootSelect">左滾輪起點 Key</label>
-      <select id="leftRootSelect" class="key-select" onchange="onRootChange('left', this.value)"></select>
-      <div id="leftScalePreview" class="scale-mini"></div>
-    </div>
-
-    <div class="mid-badge">Ionian<br>標記</div>
-
-    <div class="key-box right">
-      <label class="key-label" for="rightRootSelect">右滾輪起點 Key</label>
-      <select id="rightRootSelect" class="key-select" onchange="onRootChange('right', this.value)"></select>
-      <div id="rightScalePreview" class="scale-mini"></div>
-    </div>
+    <button type="button" id="flipBtn" class="flip-btn" onclick="manualFlipAccidental()">♯/♭ 反轉</button>
   </div>
 
   <div class="wheel-stage" id="wheelStage">
-    <div class="fade-top"></div>
-    <div class="fade-bottom"></div>
-    <div class="focus-band"></div>
-
-    <!-- 左滾輪 -->
     <div class="wheel-col" id="leftWheel">
       <div class="wheel-track" id="leftTrack"></div>
     </div>
 
-    <!-- 中間 Ionian 對照指示 -->
-    <div class="center-axis" id="centerAxis"></div>
+    <div class="ionian-mid-col" id="ionianMidCol"></div>
 
-    <!-- 右滾輪 -->
     <div class="wheel-col" id="rightWheel">
       <div class="wheel-track" id="rightTrack"></div>
     </div>
   </div>
 
-  <div class="tiny-footer">
-    <span>上下滑動可無限循環滾動</span>
-    <span>最後更新時間: 26/12/08 13:34:00</span>
+  <div class="footer-bar">
+    <span id="keyInfoText">左：D · 右：F</span>
+    <span>最後更新時間: 26/12/08 13:55:00</span>
   </div>
 
 <script>
-  // 12 個半音（0 = C, 1 = C#/Db, ..., 11 = B）
   const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const FLAT_NAMES  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
-  // 預設跟 flat 嘅 key（semitone index）：F(5), Bb(10), Eb(3), Ab(8), Db(1)
-  const DEFAULT_FLAT_ROOTS = new Set([1, 3, 5, 8, 10]);
+  // 預設跟 flat 嘅 key（pitch class: Db=1, Eb=3, F=5, Ab=8, Bb=10）
+  const DEFAULT_FLAT_PCS = new Set([1, 3, 5, 8, 10]);
 
-  // Ionian 大調音程步進（全-全-半-全-全-全-半）
-  const IONIAN_STEPS = [0, 2, 4, 5, 7, 9, 11];
+  // 13 格半音排列（第 1 粒至第 13 粒，起點音與尾端重複顯示起點音）
+  const ROWS = 13;
+  // Ionian 8 粒音喺 13 格半音中嘅位置（0-based 索引：0, 2, 4, 5, 7, 9, 11, 12 即第 1, 3, 5, 6, 8, 10, 12, 13 粒）
+  const IONIAN_INDICES = new Set([0, 2, 4, 5, 7, 9, 11, 12]);
+  const REPEAT_CYCLES = 7;
 
-  const KEY_OPTIONS = [
-    { label: 'C',  pc: 0 },
-    { label: 'Db', pc: 1 },
-    { label: 'D',  pc: 2 },
-    { label: 'Eb', pc: 3 },
-    { label: 'E',  pc: 4 },
-    { label: 'F',  pc: 5 },
-    { label: 'F#', pc: 6 },
-    { label: 'G',  pc: 7 },
-    { label: 'Ab', pc: 8 },
-    { label: 'A',  pc: 9 },
-    { label: 'Bb', pc: 10 },
-    { label: 'B',  pc: 11 }
-  ];
-
-  const ROW_H = 52;
-  const CYCLE_LEN = 13; // 由起點音排 13 粒半音（例如 D 到 D、F 到 F）
-  const REPEAT_CYCLES = 9; // 重複多組製造平滑無限循環感
-
-  let invertAccidental = false; // false = 跟該 key 預設（sharp keys 預設 #, flat keys 預設 b）；true = 反轉
-
-  const state = {
-    left:  { rootPc: 2, offsetPx: 0, vel: 0, dragging: false, lastY: 0, animId: null }, // 預設 D (2)
-    right: { rootPc: 5, offsetPx: 0, vel: 0, dragging: false, lastY: 0, animId: null }  // 預設 F (5)
+  const wheels = {
+    left:  { rootPc: 2, flipped: false, offsetPx: 0, vel: 0, dragging: false, lastY: 0, animId: null }, // D
+    right: { rootPc: 5, flipped: false, offsetPx: 0, vel: 0, dragging: false, lastY: 0, animId: null }  // F
   };
 
-  function useFlatForRoot(rootPc) {
-    const defaultFlat = DEFAULT_FLAT_ROOTS.has(rootPc);
-    return invertAccidental ? !defaultFlat : defaultFlat;
+  let lastFocusedSide = 'left';
+
+  function getRowHeight() {
+    const stage = document.getElementById('wheelStage');
+    return (stage.clientHeight || 520) / ROWS;
   }
 
-  function noteName(pc, preferFlat) {
+  function isFlatActive(w) {
+    const baseFlat = DEFAULT_FLAT_PCS.has(w.rootPc);
+    return w.flipped ? !baseFlat : baseFlat;
+  }
+
+  function formatPc(pc, flat) {
     const idx = ((pc % 12) + 12) % 12;
-    return preferFlat ? FLAT_NAMES[idx] : SHARP_NAMES[idx];
+    return flat ? FLAT_NAMES[idx] : SHARP_NAMES[idx];
   }
 
-  function getIonianSet(rootPc) {
-    return new Set(IONIAN_STEPS.map(step => (rootPc + step) % 12));
-  }
-
-  function formatIonianScale(rootPc) {
-    const flat = useFlatForRoot(rootPc);
-    const notes = IONIAN_STEPS.map(step => noteName(rootPc + step, flat));
-    notes.push(noteName(rootPc, flat));
-    return 'Ionian: ' + notes.join(' · ');
-  }
-
-  function populateSelects() {
-    const leftSel = document.getElementById('leftRootSelect');
-    const rightSel = document.getElementById('rightRootSelect');
-    const html = KEY_OPTIONS.map(k => `<option value="${k.pc}">${k.label}</option>`).join('');
-    leftSel.innerHTML = html;
-    rightSel.innerHTML = html;
-    leftSel.value = String(state.left.rootPc);
-    rightSel.value = String(state.right.rootPc);
-  }
-
-  window.onRootChange = function(side, val) {
-    state[side].rootPc = parseInt(val, 10);
-    renderSide(side);
-    updatePreviewsAndAxis();
-  };
-
-  window.toggleAccidentalMode = function() {
-    invertAccidental = !invertAccidental;
-    const btn = document.getElementById('accToggleBtn');
-    btn.classList.toggle('toggled', invertAccidental);
-    btn.textContent = invertAccidental ? '♯/♭ 反轉：已切換' : '♯/♭ 反轉：預設';
-    renderSide('left');
-    renderSide('right');
-    updatePreviewsAndAxis();
-  };
-
-  // 建立 13 粒半音序列（起點音 -> ... -> 起點音）
-  function build13Semitones(rootPc) {
-    const arr = [];
-    for (let i = 0; i < CYCLE_LEN; i++) {
-      arr.push((rootPc + i) % 12);
+  function renderFixedCenterMarkers() {
+    const midCol = document.getElementById('ionianMidCol');
+    let html = '';
+    for (let i = 0; i < ROWS; i++) {
+      const isIonian = IONIAN_INDICES.has(i);
+      html += `<div class="mid-slot ${isIonian ? 'ionian-hit' : ''}">${isIonian ? `#${i + 1}` : '·'}</div>`;
     }
-    return arr;
+    midCol.innerHTML = html;
   }
 
-  function renderSide(side) {
-    const s = state[side];
+  function renderWheelCells(side) {
+    const w = wheels[side];
     const track = document.getElementById(side === 'left' ? 'leftTrack' : 'rightTrack');
-    const seq13 = build13Semitones(s.rootPc);
-    const ionianSet = getIonianSet(s.rootPc);
-    const flat = useFlatForRoot(s.rootPc);
+    const rowH = getRowHeight();
+    const flat = isFlatActive(w);
+    const totalCells = ROWS * REPEAT_CYCLES;
 
-    const totalItems = CYCLE_LEN * REPEAT_CYCLES;
-    let itemsHtml = '';
-    for (let idx = 0; idx < totalItems; idx++) {
-      const pc = seq13[idx % CYCLE_LEN];
-      const isIonian = ionianSet.has(pc);
-      itemsHtml += `<div class="wheel-item ${isIonian ? 'ionian-hit' : ''}" data-pc="${pc}">${noteName(pc, flat)}</div>`;
+    let html = '';
+    for (let idx = 0; idx < totalCells; idx++) {
+      const stepInCycle = idx % ROWS;
+      const pc = (w.rootPc + stepInCycle) % 12;
+      const isIonian = IONIAN_INDICES.has(stepInCycle);
+      html += `<div class="wheel-cell ${isIonian ? 'ionian-hit' : ''}" style="height:${rowH}px;">${formatPc(pc, flat)}</div>`;
     }
-    track.innerHTML = itemsHtml;
+    track.innerHTML = html;
 
-    // 初始將 offsetPx 置於中間循環區段
-    const cyclePx = CYCLE_LEN * ROW_H;
-    const midStart = Math.floor(REPEAT_CYCLES / 2) * cyclePx;
-    if (s.offsetPx === 0) {
-      s.offsetPx = midStart;
+    const cyclePx = ROWS * rowH;
+    const midPx = Math.floor(REPEAT_CYCLES / 2) * cyclePx;
+    if (w.offsetPx === 0) {
+      w.offsetPx = midPx;
     } else {
-      s.offsetPx = midStart + (((s.offsetPx % cyclePx) + cyclePx) % cyclePx);
+      w.offsetPx = midPx + (((w.offsetPx % cyclePx) + cyclePx) % cyclePx);
     }
     applyTransform(side);
   }
 
   function applyTransform(side) {
-    const s = state[side];
+    const w = wheels[side];
     const track = document.getElementById(side === 'left' ? 'leftTrack' : 'rightTrack');
-    const stage = document.getElementById('wheelStage');
-    const stageH = stage.clientHeight || 400;
-    const centerY = stageH / 2 - ROW_H / 2;
+    const rowH = getRowHeight();
+    const cyclePx = ROWS * rowH;
 
-    const cyclePx = CYCLE_LEN * ROW_H;
-    const minKeep = cyclePx * 2;
-    const maxKeep = cyclePx * (REPEAT_CYCLES - 2);
-
-    if (s.offsetPx < minKeep) {
-      s.offsetPx += cyclePx * 3;
-    } else if (s.offsetPx > maxKeep) {
-      s.offsetPx -= cyclePx * 3;
+    if (w.offsetPx < cyclePx * 1.5) {
+      w.offsetPx += cyclePx * 2;
+    } else if (w.offsetPx > cyclePx * (REPEAT_CYCLES - 2.5)) {
+      w.offsetPx -= cyclePx * 2;
     }
 
-    const y = centerY - s.offsetPx;
-    track.style.transform = `translate3d(0, ${y}px, 0)`;
-    highlightCenteredItem(side, centerY);
+    track.style.transform = `translate3d(0, ${-w.offsetPx}px, 0)`;
   }
 
-  function highlightCenteredItem(side, centerY) {
-    const s = state[side];
-    const track = document.getElementById(side === 'left' ? 'leftTrack' : 'rightTrack');
-    const currentTop = centerY - s.offsetPx;
-    const approxIdx = Math.round((centerY - currentTop) / ROW_H);
-    const children = track.children;
-    for (let i = 0; i < children.length; i++) {
-      if (i === approxIdx) {
-        children[i].classList.add('centered');
-      } else if (children[i].classList.contains('centered')) {
-        children[i].classList.remove('centered');
-      }
-    }
-  }
+  function settleWheel(side) {
+    const w = wheels[side];
+    const rowH = getRowHeight();
+    const snapped = Math.round(w.offsetPx / rowH) * rowH;
 
-  function updatePreviewsAndAxis() {
-    document.getElementById('leftScalePreview').textContent = formatIonianScale(state.left.rootPc);
-    document.getElementById('rightScalePreview').textContent = formatIonianScale(state.right.rootPc);
-
-    // 根據版面高度動態建立中間 Ionian 對照列，左右各自對應自己嘅 Ionian 音
-    const stage = document.getElementById('wheelStage');
-    const axis = document.getElementById('centerAxis');
-    const stageH = stage.clientHeight || 400;
-    const rows = Math.max(5, Math.floor(stageH / ROW_H));
-
-    const leftIonian = getIonianSet(state.left.rootPc);
-    const rightIonian = getIonianSet(state.right.rootPc);
-    const leftFlat = useFlatForRoot(state.left.rootPc);
-    const rightFlat = useFlatForRoot(state.right.rootPc);
-
-    // 顯示 12 個半音對應或中間高亮提示
-    const leftNames = Array.from(leftIonian).sort((a, b) => a - b).map(pc => noteName(pc, leftFlat)).join(' ');
-    const rightNames = Array.from(rightIonian).sort((a, b) => a - b).map(pc => noteName(pc, rightFlat)).join(' ');
-
-    let html = '';
-    const midIdx = Math.floor(rows / 2);
-    for (let r = 0; r < rows; r++) {
-      const isMid = r === midIdx;
-      html += `<div class="axis-row ${isMid ? 'active-ionian' : ''}">${isMid ? '★ Ionian ★' : '·'}</div>`;
-    }
-    axis.innerHTML = html;
-    axis.title = `左 Ionian: ${leftNames} | 右 Ionian: ${rightNames}`;
-  }
-
-  function snapToNearest(side) {
-    const s = state[side];
-    const target = Math.round(s.offsetPx / ROW_H) * ROW_H;
-    const stepSnap = () => {
-      const diff = target - s.offsetPx;
-      if (Math.abs(diff) < 0.6) {
-        s.offsetPx = target;
+    const stepAnim = () => {
+      const diff = snapped - w.offsetPx;
+      if (Math.abs(diff) < 0.5) {
+        w.offsetPx = snapped;
         applyTransform(side);
-        s.animId = null;
+        w.animId = null;
+
+        const topIndex = Math.round(w.offsetPx / rowH);
+        const stepInCycle = ((topIndex % ROWS) + ROWS) % ROWS;
+        w.rootPc = (w.rootPc + stepInCycle) % 12;
+        w.flipped = false;
+        w.offsetPx = Math.floor(REPEAT_CYCLES / 2) * ROWS * rowH;
+
+        syncFlipButton(side);
+        updateFooterInfo();
+        renderWheelCells(side);
         return;
       }
-      s.offsetPx += diff * 0.25;
+      w.offsetPx += diff * 0.28;
       applyTransform(side);
-      s.animId = requestAnimationFrame(stepSnap);
+      w.animId = requestAnimationFrame(stepAnim);
     };
-    if (s.animId) cancelAnimationFrame(s.animId);
-    s.animId = requestAnimationFrame(stepSnap);
+
+    if (w.animId) cancelAnimationFrame(w.animId);
+    w.animId = requestAnimationFrame(stepAnim);
   }
 
   function startInertia(side) {
-    const s = state[side];
-    if (s.animId) cancelAnimationFrame(s.animId);
+    const w = wheels[side];
+    if (w.animId) cancelAnimationFrame(w.animId);
 
     const tick = () => {
-      if (Math.abs(s.vel) < 0.35) {
-        s.vel = 0;
-        snapToNearest(side);
+      if (Math.abs(w.vel) < 0.35) {
+        w.vel = 0;
+        settleWheel(side);
         return;
       }
-      s.offsetPx += s.vel;
-      s.vel *= 0.92;
+      w.offsetPx += w.vel;
+      w.vel *= 0.91;
       applyTransform(side);
-      s.animId = requestAnimationFrame(tick);
+      w.animId = requestAnimationFrame(tick);
     };
-    s.animId = requestAnimationFrame(tick);
+    w.animId = requestAnimationFrame(tick);
   }
 
-  function bindWheelTouch(side) {
-    const el = document.getElementById(side === 'left' ? 'leftWheel' : 'rightWheel');
-    const s = state[side];
+  function bindWheel(side) {
+    const col = document.getElementById(side === 'left' ? 'leftWheel' : 'rightWheel');
+    const w = wheels[side];
 
-    el.addEventListener('pointerdown', (e) => {
-      if (s.animId) cancelAnimationFrame(s.animId);
-      s.dragging = true;
-      s.lastY = e.clientY;
-      s.vel = 0;
-      el.setPointerCapture(e.pointerId);
+    col.addEventListener('pointerdown', (e) => {
+      lastFocusedSide = side;
+      syncFlipButton(side);
+      if (w.animId) cancelAnimationFrame(w.animId);
+      w.dragging = true;
+      w.lastY = e.clientY;
+      w.vel = 0;
+      col.setPointerCapture(e.pointerId);
     }, { passive: true });
 
-    el.addEventListener('pointermove', (e) => {
-      if (!s.dragging) return;
-      const dy = e.clientY - s.lastY;
-      s.lastY = e.clientY;
-      // 向下拉手指 -> 向上睇前一個音（offsetPx 減少）
+    col.addEventListener('pointermove', (e) => {
+      if (!w.dragging) return;
+      const dy = e.clientY - w.lastY;
+      w.lastY = e.clientY;
       const delta = -dy;
-      s.offsetPx += delta;
-      s.vel = delta * 0.85;
+      w.offsetPx += delta;
+      w.vel = delta * 0.85;
       applyTransform(side);
     }, { passive: true });
 
-    const endDrag = () => {
-      if (!s.dragging) return;
-      s.dragging = false;
+    const onRelease = () => {
+      if (!w.dragging) return;
+      w.dragging = false;
       startInertia(side);
     };
 
-    el.addEventListener('pointerup', endDrag, { passive: true });
-    el.addEventListener('pointercancel', endDrag, { passive: true });
+    col.addEventListener('pointerup', onRelease, { passive: true });
+    col.addEventListener('pointercancel', onRelease, { passive: true });
   }
 
-  populateSelects();
-  renderSide('left');
-  renderSide('right');
-  updatePreviewsAndAxis();
-  bindWheelTouch('left');
-  bindWheelTouch('right');
+  function syncFlipButton(side) {
+    const btn = document.getElementById('flipBtn');
+    const flipped = wheels[side].flipped;
+    btn.classList.toggle('active', flipped);
+    btn.textContent = flipped ? '♯/♭ 已反轉' : '♯/♭ 反轉';
+  }
+
+  function updateFooterInfo() {
+    const leftName = formatPc(wheels.left.rootPc, isFlatActive(wheels.left));
+    const rightName = formatPc(wheels.right.rootPc, isFlatActive(wheels.right));
+    document.getElementById('keyInfoText').textContent = `左：${leftName} · 右：${rightName}`;
+  }
+
+  window.manualFlipAccidental = function() {
+    const w = wheels[lastFocusedSide];
+    w.flipped = !w.flipped;
+    syncFlipButton(lastFocusedSide);
+    renderWheelCells(lastFocusedSide);
+    updateFooterInfo();
+  };
+
+  renderFixedCenterMarkers();
+  renderWheelCells('left');
+  renderWheelCells('right');
+  updateFooterInfo();
+  bindWheel('left');
+  bindWheel('right');
 
   window.addEventListener('resize', () => {
-    applyTransform('left');
-    applyTransform('right');
-    updatePreviewsAndAxis();
+    renderFixedCenterMarkers();
+    renderWheelCells('left');
+    renderWheelCells('right');
   });
 </script>
 </body>
