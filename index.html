@@ -76,15 +76,6 @@
       border-color: var(--primary);
       transform: translateY(-1px);
     }
-    .tool-card.placeholder {
-      background: #f8fafc;
-      border-style: dashed;
-      cursor: default;
-    }
-    .tool-card.placeholder:hover {
-      border-color: var(--border);
-      transform: none;
-    }
     .tool-top {
       display: flex;
       justify-content: space-between;
@@ -114,9 +105,9 @@
       background: #ecfdf5;
       color: #065f46;
     }
-    .badge.muted {
-      background: #e2e8f0;
-      color: #475569;
+    .badge.sky {
+      background: #e0f2fe;
+      color: #0369a1;
     }
     .tool-desc {
       font-size: 0.85rem;
@@ -130,7 +121,7 @@
   <div class="container">
     <header>
       <h1>🧰 個人互動工具與筆記庫</h1>
-      <p class="subtitle">按主題分類收錄本地網頁工具與互動頁面，手機與電腦皆可直接開啟使用。</p>
+      <p class="subtitle">按主題分類收錄網頁工具與互動頁面，手機與電腦皆可直接開啟使用。</p>
     </header>
 
     <!-- 數學 -->
@@ -158,13 +149,13 @@
     <section class="category-section">
       <h2 class="category-title">🎵 音樂</h2>
       <div class="tool-list">
-        <div class="tool-card placeholder">
+        <a class="tool-card" href="music_key_wheel.html">
           <div class="tool-top">
-            <span class="tool-name">音樂練習與聽力筆記專區</span>
-            <span class="badge muted">預留分類</span>
+            <span class="tool-name">雙滾輪轉 Key 工具（Chromatic & Ionian）</span>
+            <span class="badge sky">轉調滾輪 · ♯/♭ 切換</span>
           </div>
-          <p class="tool-desc">此分類已建立，日後可隨時加入音樂相關互動頁面。</p>
-        </div>
+          <p class="tool-desc">左右雙半音滾輪支援無限滑動，標示 Ionian 音階並可切換 sharp / flat 表示。</p>
+        </a>
       </div>
     </section>
 
@@ -206,7 +197,7 @@
 
   <!-- 頁面版本時間戳記 -->
   <footer style="width: 100%; max-width: 680px; text-align: right; font-size: 0.72rem; color: #94a3b8; opacity: 0.65; margin-top: 8px; padding-right: 4px; user-select: none;">
-    最後更新時間: 26/12/01 18:30:00
+    最後更新時間: 26/12/08 13:34:00
   </footer>
 </body>
 </html>
