@@ -26,95 +26,60 @@
       align-items: center;
       min-height: 100vh;
     }
-    .container {
-      width: 100%;
-      max-width: 680px;
-    }
-    header {
-      margin-bottom: 20px;
-    }
-    h1 {
-      font-size: 1.4rem;
-      margin: 0 0 6px 0;
-      color: var(--primary);
-    }
-    .subtitle {
-      font-size: 0.88rem;
-      color: var(--subtext);
-      line-height: 1.5;
-      margin: 0;
-    }
-    .category-section {
-      margin-bottom: 22px;
-    }
-    .category-title {
-      font-size: 1rem;
-      font-weight: bold;
-      color: var(--primary);
-      margin: 0 0 10px 2px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .tool-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .container { width: 100%; max-width: 680px; }
+    header { margin-bottom: 20px; }
+    h1 { font-size: 1.4rem; margin: 0 0 6px 0; color: var(--primary); }
+    .subtitle { font-size: 0.88rem; color: var(--subtext); line-height: 1.5; margin: 0; }
+    .category-section { margin-bottom: 22px; }
+    .category-title { font-size: 1rem; font-weight: bold; color: var(--primary); margin: 0 0 10px 2px; }
+    .tool-list { display: flex; flex-direction: column; gap: 10px; }
     .tool-card {
-      display: block;
-      text-decoration: none;
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 15px 18px;
       color: inherit;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .tool-card:hover {
-      border-color: var(--primary);
-      transform: translateY(-1px);
-    }
-    .tool-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .tool-name {
-      font-size: 0.98rem;
-      font-weight: bold;
-      color: var(--text);
-    }
+    .tool-card a { text-decoration: none; color: inherit; display: block; }
+    .tool-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .tool-name { font-size: 0.98rem; font-weight: bold; color: var(--text); }
     .badge {
-      font-size: 0.72rem;
-      font-weight: bold;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--primary-light);
-      color: var(--primary);
-      white-space: nowrap;
+      font-size: 0.72rem; font-weight: bold; padding: 3px 9px; border-radius: 999px;
+      background: var(--primary-light); color: var(--primary); white-space: nowrap;
     }
-    .badge.amber {
-      background: #fef3c7;
-      color: #92400e;
+    .badge.amber { background: #fef3c7; color: #92400e; }
+    .badge.green { background: #ecfdf5; color: #065f46; }
+    .badge.sky { background: #e0f2fe; color: #0369a1; }
+    .tool-desc { font-size: 0.85rem; color: var(--subtext); line-height: 1.5; margin: 0; }
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .mini-btn {
+      border: 1px solid var(--border); background: #f8fafc; color: var(--primary);
+      border-radius: 8px; padding: 5px 10px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; text-decoration: none;
     }
-    .badge.green {
-      background: #ecfdf5;
-      color: #065f46;
+    .mini-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* 內嵌檢視器 */
+    .embed-modal {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(15, 23, 42, 0.72); padding: 14px;
+      align-items: center; justify-content: center;
     }
-    .badge.sky {
-      background: #e0f2fe;
-      color: #0369a1;
+    .embed-modal.open { display: flex; }
+    .embed-box {
+      width: 100%; max-width: 1160px; height: 90dvh; background: #fff;
+      border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
     }
-    .tool-desc {
-      font-size: 0.85rem;
-      color: var(--subtext);
-      line-height: 1.5;
-      margin: 0;
+    .embed-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; background: var(--primary); color: #fff; font-weight: 700;
     }
+    .embed-close {
+      border: none; background: rgba(255,255,255,0.2); color: #fff;
+      border-radius: 6px; padding: 4px 10px; cursor: pointer; font-weight: 700;
+    }
+    .embed-frame { flex: 1; width: 100%; border: none; }
   </style>
 </head>
 <body>
@@ -124,80 +89,87 @@
       <p class="subtitle">按主題分類收錄網頁工具與互動頁面，手機與電腦皆可直接開啟使用。</p>
     </header>
 
-    <!-- 數學 -->
     <section class="category-section">
       <h2 class="category-title">📐 數學</h2>
       <div class="tool-list">
-        <a class="tool-card" href="locus.html">
-          <div class="tool-top">
-            <span class="tool-name">軌跡互動探索（Locus）</span>
-            <span class="badge">互動演示</span>
-          </div>
+        <div class="tool-card"><a href="locus.html">
+          <div class="tool-top"><span class="tool-name">軌跡互動探索（Locus）</span><span class="badge">互動演示</span></div>
           <p class="tool-desc">觀察幾何動點與軌跡變化，支援即時互動探索。</p>
-        </a>
-        <a class="tool-card" href="math_advanced.html">
-          <div class="tool-top">
-            <span class="tool-name">中國數學學制進階公式與典例全書</span>
-            <span class="badge">DSE → 高考對接</span>
-          </div>
+        </a></div>
+        <div class="tool-card"><a href="math_advanced.html">
+          <div class="tool-top"><span class="tool-name">中國數學學制進階公式與典例全書</span><span class="badge">DSE → 高考對接</span></div>
           <p class="tool-desc">專為精通 HKDSE 數學（必修部分）考生打造，剔除基礎重複，對接中國高考數學課標與高階公式典例。</p>
-        </a>
+        </a></div>
       </div>
     </section>
 
-    <!-- 音樂 -->
     <section class="category-section">
       <h2 class="category-title">🎵 音樂</h2>
       <div class="tool-list">
-        <a class="tool-card" href="music_key_wheel.html">
-          <div class="tool-top">
-            <span class="tool-name">雙滾輪轉 Key 工具（Chromatic & Ionian）</span>
-            <span class="badge sky">轉調滾輪 · ♯/♭ 切換</span>
-          </div>
+        <div class="tool-card"><a href="music_key_wheel.html">
+          <div class="tool-top"><span class="tool-name">雙滾輪轉 Key 工具（Chromatic & Ionian）</span><span class="badge sky">轉調滾輪 · ♯/♭ 切換</span></div>
           <p class="tool-desc">左右雙半音滾輪支援無限滑動，標示 Ionian 音階並可切換 sharp / flat 表示。</p>
-        </a>
+        </a></div>
       </div>
     </section>
 
-    <!-- 宗教 -->
     <section class="category-section">
       <h2 class="category-title">🕯️ 宗教</h2>
       <div class="tool-list">
-        <a class="tool-card" href="bible_261201.html">
-          <div class="tool-top">
-            <span class="tool-name">261201 查經週：《迷霧中的晚餐——門徒的最後一夜》</span>
-            <span class="badge amber">互動角色卡 + 劇本 + 討論</span>
+        <div class="tool-card">
+          <div class="tool-top"><span class="tool-name">敬拜隊編更系統（Worship Roster）</span><span class="badge amber">自動編更 · 年月週日計算</span></div>
+          <p class="tool-desc">支援隊員崗位、可用時間、Full Band、避開配搭及自動列出當月星期日與第 5 週日。</p>
+          <div class="card-actions">
+            <button type="button" class="mini-btn primary" onclick="openEmbed('worship-roster.html', '敬拜隊編更系統')">內嵌開啟</button>
+            <a class="mini-btn" href="worship-roster.html">獨立分頁</a>
           </div>
+        </div>
+        <div class="tool-card"><a href="bible_261201.html">
+          <div class="tool-top"><span class="tool-name">261201 查經週：《迷霧中的晚餐——門徒的最後一夜》</span><span class="badge amber">互動角色卡 + 劇本 + 討論</span></div>
           <p class="tool-desc">約翰福音 13–14 章體驗式查經頁面：內含特質盲選鎖定卡、耶穌與旁白總劇本、小組討論題目及四大尖銳難題急救包。</p>
-        </a>
-        <a class="tool-card" href="icebreaker.html">
-          <div class="tool-top">
-            <span class="tool-name">破冰互動工具（Icebreaker）</span>
-            <span class="badge">團契／聚會破冰</span>
-          </div>
+        </a></div>
+        <div class="tool-card"><a href="icebreaker.html">
+          <div class="tool-top"><span class="tool-name">破冰互動工具（Icebreaker）</span><span class="badge">團契／聚會破冰</span></div>
           <p class="tool-desc">聚會暖身與破冰互動頁面，方便帶領者快速引導氣氛。</p>
-        </a>
+        </a></div>
       </div>
     </section>
 
-    <!-- 其他 -->
     <section class="category-section">
       <h2 class="category-title">🗂️ 其他</h2>
       <div class="tool-list">
-        <a class="tool-card" href="tasks.html">
-          <div class="tool-top">
-            <span class="tool-name">微習慣與小獎勵任務卡（Tasks）</span>
-            <span class="badge green">日常任務</span>
-          </div>
+        <div class="tool-card"><a href="tasks.html">
+          <div class="tool-top"><span class="tool-name">微習慣與小獎勵任務卡（Tasks）</span><span class="badge green">日常任務</span></div>
           <p class="tool-desc">日常微習慣任務與即時小獎勵抽卡／清單頁面。</p>
-        </a>
+        </a></div>
       </div>
     </section>
   </div>
 
-  <!-- 頁面版本時間戳記 -->
+  <div id="embedModal" class="embed-modal" onclick="if(event.target===this)closeEmbed()">
+    <div class="embed-box">
+      <div class="embed-head">
+        <span id="embedTitle">工具預覽</span>
+        <button type="button" class="embed-close" onclick="closeEmbed()">✕ 關閉</button>
+      </div>
+      <iframe id="embedFrame" class="embed-frame" src=""></iframe>
+    </div>
+  </div>
+
   <footer style="width: 100%; max-width: 680px; text-align: right; font-size: 0.72rem; color: #94a3b8; opacity: 0.65; margin-top: 8px; padding-right: 4px; user-select: none;">
-    最後更新時間: 26/12/08 14:12:00
+    最後更新時間: 26/12/27 15:29:00
   </footer>
+
+  <script>
+    function openEmbed(src, title) {
+      document.getElementById('embedTitle').textContent = title;
+      document.getElementById('embedFrame').src = src;
+      document.getElementById('embedModal').classList.add('open');
+    }
+    function closeEmbed() {
+      document.getElementById('embedModal').classList.remove('open');
+      document.getElementById('embedFrame').src = '';
+    }
+  </script>
 </body>
 </html>
