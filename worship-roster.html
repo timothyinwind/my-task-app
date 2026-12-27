@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>敬拜隊編更系統</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --ok: #059669;
+      --ok-bg: #d1fae5;
+      --fb: #7c3aed;
+      --fb-bg: #ede9fe;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang HK", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    header p { margin: 2px 0 0; font-size: 0.9rem; color: var(--muted); }
+
+    .sunday-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .sunday-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .sunday-result {
+      flex: 1 1 360px;
+      font-size: 0.92rem;
+    }
+    .sunday-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .sunday-chip {
+      background: #fff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .sunday-chip.fifth {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .card h3 { margin: 14px 0 8px; font-size: 1rem; }
+    .hidden { display: none; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .btn-secondary:hover { background: #d1d5db; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-sm { padding: 4px 10px; font-size: 0.82rem; }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { width: 100%; min-height: 70px; resize: vertical; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle; }
+    th { background: #f9fafb; font-weight: 700; white-space: nowrap; }
+    .center { text-align: center; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-left: 4px;
+    }
+    .badge-fb { background: var(--fb-bg); color: var(--fb); }
+    .badge-opt { background: #e5e7eb; color: #374151; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+
+    .role-chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      background: #f3f4f6;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip-label.primary-checked { background: #dbeafe; color: #1e40af; font-weight: 600; }
+    .chip-label.backup-checked { background: #fef3c7; color: #92400e; font-weight: 600; }
+
+    .alert-box { padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; margin-top: 10px; }
+    .alert-danger { background: var(--danger-bg); color: #991b1b; border: 1px solid #fca5a5; }
+    .alert-warn { background: var(--warn-bg); color: #92400e; border: 1px solid #fcd34d; }
+    .alert-ok { background: var(--ok-bg); color: #065f46; border: 1px solid #6ee7b7; }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .week-col-fb { background: #faf5ff; }
+    .cell-warn { background: var(--warn-bg) !important; }
+    .cell-danger { background: var(--danger-bg) !important; }
+    .small-note { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 2px; }
+    .stats-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .stat-pill { background: #f3f4f6; border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>敬拜隊編更系統</h1>
+        <p>管理崗位、可用時間、Full Band 需求同配搭限制，自動砌出每月服侍時間表</p>
+      </div>
+      <div class="row" style="margin:0;">
+        <button class="btn btn-secondary btn-sm" onclick="resetDemoData()">載入範例資料</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAllData()">清空全部</button>
+      </div>
+    </header>
+
+    <!-- 年月選擇 + 自動顯示當月所有星期日及第 5 個星期日 -->
+    <section class="sunday-banner">
+      <div class="sunday-picker">
+        <label><strong>年份：</strong>
+          <input type="number" id="roster-year" min="2020" max="2099" style="width:92px;" onchange="onYearMonthChange()" />
+        </label>
+        <label><strong>月份：</strong>
+          <select id="roster-month" onchange="onYearMonthChange()">
+            <option value="1">1 月</option><option value="2">2 月</option><option value="3">3 月</option>
+            <option value="4">4 月</option><option value="5">5 月</option><option value="6">6 月</option>
+            <option value="7">7 月</option><option value="8">8 月</option><option value="9">9 月</option>
+            <option value="10">10 月</option><option value="11">11 月</option><option value="12">12 月</option>
+          </select>
+        </label>
+        <button class="btn btn-secondary btn-sm" onclick="applySundaysToWeeks()">套用日期到各週</button>
+      </div>
+      <div class="sunday-result" id="sunday-summary"></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('members', this)">1. 隊員同崗位</button>
+      <button class="tab-btn" onclick="switchTab('availability', this)">2. 可用時間</button>
+      <button class="tab-btn" onclick="switchTab('weeks', this)">3. 每週需求 (Full Band)</button>
+      <button class="tab-btn" onclick="switchTab('remarks', this)">4. 備註同避開配搭</button>
+      <button class="tab-btn" onclick="switchTab('schedule', this)">5. 自動編更 / 時間表</button>
+    </div>
+
+    <section id="tab-members" class="card">
+      <h2>隊員與崗位設定</h2>
+      <p class="muted"><strong>「負責緊（主力）」</strong>優先派；<strong>「可以負責（後備）」</strong>作頂更或補充。</p>
+      <div class="row">
+        <input type="text" id="new-member-name" placeholder="輸入隊員名稱（例如：阿明）" />
+        <input type="text" id="new-member-note" placeholder="個人備註（可選）" style="min-width:220px;" />
+        <button class="btn btn-primary" onclick="addMember()">+ 新增隊員</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:120px;">姓名</th>
+              <th>負責緊（主力崗位）</th>
+              <th>可以負責（後備崗位）</th>
+              <th style="width:180px;">備註</th>
+              <th style="width:70px;" class="center">刪除</th>
+            </tr>
+          </thead>
+          <tbody id="members-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-availability" class="card hidden">
+      <h2>每個人可以服侍嘅時間</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr id="avail-thead-row"></tr></thead>
+          <tbody id="avail-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-weeks" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <h2 style="margin:0;">每個禮拜需要嘅崗位</h2>
+        <label class="chip-label" style="font-size:0.9rem; padding:6px 12px;">
+          <input type="checkbox" id="toggle-week5" onchange="toggleWeek5(this.checked)" />
+          今個月有 <strong>第 5 個禮拜</strong>
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:110px;">禮拜</th>
+              <th style="width:120px;" class="center">Full Band?</th>
+              <th style="width:170px;">日期 / 聚會備註</th>
+              <th>需要嘅崗位</th>
+            </tr>
+          </thead>
+          <tbody id="weeks-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-remarks" class="card hidden">
+      <h2>備註與配搭限制</h2>
+      <div class="row">
+        <select id="rule-a"></select>
+        <span>同</span>
+        <select id="rule-b"></select>
+        <select id="rule-type">
+          <option value="hard">不可同場（絕對唔好擺埋一齊）</option>
+          <option value="soft">盡量避免（最好唔好擺埋一齊）</option>
+        </select>
+        <input type="text" id="rule-reason" placeholder="原因 / 備註" style="min-width:180px;" />
+        <button class="btn btn-primary" onclick="addRule()">+ 新增限制</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:180px;">配搭</th>
+              <th style="width:180px;">限制級別</th>
+              <th>原因 / 備註</th>
+              <th style="width:70px;" class="center">刪除</th>
+            </tr>
+          </thead>
+          <tbody id="rules-tbody"></tbody>
+        </table>
+      </div>
+      <h3>整體編更備註</h3>
+      <textarea id="general-remarks" oninput="saveGeneralRemarks(this.value)"></textarea>
+    </section>
+
+    <section id="tab-schedule" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 style="margin:0;">服侍時間表</h2>
+          <span class="muted">先按「自動砌更」，之後都可以用下拉選單手動微調。</span>
+        </div>
+        <div class="row" style="margin:0;">
+          <button class="btn btn-primary" onclick="generateSchedule()">⚡ 自動砌更</button>
+          <button class="btn btn-ok" onclick="copyWhatsApp()">📋 複製文字（貼 WhatsApp）</button>
+          <button class="btn btn-secondary" onclick="clearSchedule()">清空排表</button>
+        </div>
+      </div>
+      <div id="schedule-alerts"></div>
+      <div class="table-wrap" style="margin-top:12px;">
+        <table id="schedule-table">
+          <thead id="schedule-thead"></thead>
+          <tbody id="schedule-tbody"></tbody>
+        </table>
+      </div>
+      <h3>每人服侍次數統計</h3>
+      <div id="member-stats" class="stats-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const ROLES = ['領詩', '司琴', '吉他', '鼓', 'PowerPoint (音響)', '和唱'];
+    const STORAGE_KEY = 'worship_roster_v1';
+    const now = new Date();
+
+    let state = {
+      year: now.getFullYear(),
+      month: now.getMonth() + 1,
+      hasWeek5: false,
+      members: [],
+      weeks: [],
+      rules: [],
+      generalRemarks: '',
+      schedule: {}
+    };
+
+    function uid() { return 'm_' + Math.random().toString(36).slice(2, 9); }
+
+    function defaultWeeks() {
+      return [1, 2, 3, 4, 5].map(num => ({
+        num,
+        label: '',
+        fullBand: num === 2 || num === 4,
+        required: {
+          '領詩': true,
+          '司琴': true,
+          '吉他': num === 2 || num === 4,
+          '鼓': num === 2 || num === 4,
+          'PowerPoint (音響)': true,
+          '和唱': num === 2 || num === 4
+        }
+      }));
+    }
+
+    function getSundaysInMonth(year, month) {
+      const sundays = [];
+      const d = new Date(year, month - 1, 1);
+      while (d.getDay() !== 0) d.setDate(d.getDate() + 1);
+      while (d.getMonth() === month - 1) {
+        sundays.push({
+          weekNum: sundays.length + 1,
+          month: d.getMonth() + 1,
+          day: d.getDate(),
+          label: `${d.getMonth() + 1}/${d.getDate()} (日)`
+        });
+        d.setDate(d.getDate() + 7);
+      }
+      return sundays;
+    }
+
+    function renderSundayInfo() {
+      const sundays = getSundaysInMonth(state.year, state.month);
+      const fifth = sundays[4];
+      const chips = sundays.map(s =>
+        `<span class="sunday-chip ${s.weekNum === 5 ? 'fifth' : ''}">第${s.weekNum}週：${s.month}月${s.day}號</span>`
+      ).join('');
+      const fifthText = fifth
+        ? `<strong>有第五個禮拜日</strong>（${fifth.month}月${fifth.day}號）`
+        : `<strong>冇第五個禮拜日</strong>（共 ${sundays.length} 個禮拜日）`;
+
+      document.getElementById('sunday-summary').innerHTML = `
+        <div>${state.year}年${state.month}月 · ${fifthText}</div>
+        <div class="sunday-chips">${chips}</div>
+      `;
+    }
+
+    function onYearMonthChange() {
+      const y = parseInt(document.getElementById('roster-year').value, 10);
+      const m = parseInt(document.getElementById('roster-month').value, 10);
+      if (!Number.isNaN(y)) state.year = y;
+      if (!Number.isNaN(m)) state.month = m;
+      saveState();
+      renderSundayInfo();
+    }
+
+    function applySundaysToWeeks() {
+      const sundays = getSundaysInMonth(state.year, state.month);
+      state.hasWeek5 = sundays.length >= 5;
+      state.weeks.forEach((w, idx) => {
+        if (sundays[idx]) w.label = `${sundays[idx].month}/${sundays[idx].day} 主日`;
+        else w.label = '';
+      });
+      saveState();
+      renderAll();
+    }
+
+    function loadDemoData() {
+      const m1 = { id: uid(), name: '阿明', primary: ['領詩', '吉他'], backup: ['和唱'], avail: {1:true,2:true,3:false,4:true,5:true}, note: '主力領詩' };
+      const m2 = { id: uid(), name: 'Sarah', primary: ['領詩', '和唱'], backup: [], avail: {1:true,2:true,3:true,4:true,5:true}, note: '' };
+      const m3 = { id: uid(), name: '阿傑', primary: ['司琴'], backup: ['領詩'], avail: {1:true,2:true,3:true,4:false,5:true}, note: '' };
+      const m4 = { id: uid(), name: 'Chloe', primary: ['司琴', '和唱'], backup: [], avail: {1:false,2:true,3:true,4:true,5:true}, note: '' };
+      const m5 = { id: uid(), name: 'David', primary: ['鼓'], backup: ['吉他'], avail: {1:true,2:true,3:false,4:true,5:false}, note: '' };
+      const m6 = { id: uid(), name: '阿偉', primary: ['吉他'], backup: ['PowerPoint (音響)'], avail: {1:true,2:true,3:true,4:true,5:true}, note: '' };
+      const m7 = { id: uid(), name: 'May', primary: ['PowerPoint (音響)'], backup: ['和唱'], avail: {1:true,2:false,3:true,4:true,5:true}, note: '' };
+      const m8 = { id: uid(), name: 'Ken', primary: ['PowerPoint (音響)', '和唱'], backup: [], avail: {1:true,2:true,3:true,4:true,5:false}, note: '' };
+
+      state = {
+        year: now.getFullYear(),
+        month: now.getMonth() + 1,
+        hasWeek5: false,
+        members: [m1, m2, m3, m4, m5, m6, m7, m8],
+        weeks: defaultWeeks(),
+        rules: [{ id: uid(), a: m1.id, b: m6.id, type: 'soft', reason: '兩個吉他手同場可以分散返' }],
+        generalRemarks: '第 2、4 週係 Full Band，盡量安排埋和唱。',
+        schedule: {}
+      };
+      saveState();
+      renderAll();
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          state = JSON.parse(raw);
+          if (!state.year) state.year = now.getFullYear();
+          if (!state.month) state.month = now.getMonth() + 1;
+          if (!state.weeks || state.weeks.length < 5) state.weeks = defaultWeeks();
+          if (!state.schedule) state.schedule = {};
+          if (!state.rules) state.rules = [];
+          return;
+        } catch (e) {}
+      }
+      loadDemoData();
+    }
+
+    function resetDemoData() { if (confirm('要重新載入範例資料嗎？現有資料會被覆蓋。')) loadDemoData(); }
+    function clearAllData() {
+      if (confirm('確定要清空全部隊員、限制同排表嗎？')) {
+        state = { year: state.year, month: state.month, hasWeek5: false, members: [], weeks: defaultWeeks(), rules: [], generalRemarks: '', schedule: {} };
+        saveState();
+        renderAll();
+      }
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('section.card').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (tabName === 'schedule') renderSchedule();
+      if (tabName === 'availability') renderAvailability();
+      if (tabName === 'remarks') renderRules();
+    }
+
+    function activeWeeks() { return state.hasWeek5 ? state.weeks : state.weeks.slice(0, 4); }
+
+    function addMember() {
+      const nameInput = document.getElementById('new-member-name');
+      const noteInput = document.getElementById('new-member-note');
+      const name = nameInput.value.trim();
+      if (!name) return alert('請輸入隊員名稱');
+      state.members.push({ id: uid(), name, primary: [], backup: [], avail: {1:true,2:true,3:true,4:true,5:true}, note: noteInput.value.trim() });
+      nameInput.value = ''; noteInput.value = '';
+      saveState(); renderAll();
+    }
+
+    function deleteMember(id) {
+      if (!confirm('確定刪除此隊員？')) return;
+      state.members = state.members.filter(m => m.id !== id);
+      state.rules = state.rules.filter(r => r.a !== id && r.b !== id);
+      Object.keys(state.schedule).forEach(k => { if (state.schedule[k] === id) delete state.schedule[k]; });
+      saveState(); renderAll();
+    }
+
+    function toggleMemberRole(id, kind, role) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      const list = m[kind];
+      const idx = list.indexOf(role);
+      if (idx >= 0) list.splice(idx, 1);
+      else {
+        list.push(role);
+        const other = kind === 'primary' ? 'backup' : 'primary';
+        const oi = m[other].indexOf(role);
+        if (oi >= 0) m[other].splice(oi, 1);
+      }
+      saveState(); renderMembers();
+    }
+
+    function updateMemberNote(id, val) {
+      const m = state.members.find(x => x.id === id);
+      if (m) { m.note = val; saveState(); }
+    }
+
+    function renderMembers() {
+      const tbody = document.getElementById('members-tbody');
+      if (state.members.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="center muted">未有隊員，請喺上面新增。</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.members.map(m => {
+        const primaryHtml = ROLES.map(r => `<label class="chip-label ${m.primary.includes(r) ? 'primary-checked' : ''}"><input type="checkbox" ${m.primary.includes(r) ? 'checked' : ''} onchange="toggleMemberRole('${m.id}', 'primary', '${r}')" />${r.replace(' (音響)', '')}</label>`).join('');
+        const backupHtml = ROLES.map(r => `<label class="chip-label ${m.backup.includes(r) ? 'backup-checked' : ''}"><input type="checkbox" ${m.backup.includes(r) ? 'checked' : ''} onchange="toggleMemberRole('${m.id}', 'backup', '${r}')" />${r.replace(' (音響)', '')}</label>`).join('');
+        return `<tr>
+          <td><strong>${escapeHtml(m.name)}</strong></td>
+          <td><div class="role-chip-group">${primaryHtml}</div></td>
+          <td><div class="role-chip-group">${backupHtml}</div></td>
+          <td><input type="text" value="${escapeAttr(m.note || '')}" onchange="updateMemberNote('${m.id}', this.value)" style="width:100%;" /></td>
+          <td class="center"><button class="btn btn-danger btn-sm" onclick="deleteMember('${m.id}')">刪除</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function toggleAvail(id, weekNum, checked) {
+      const m = state.members.find(x => x.id === id);
+      if (m) { m.avail[weekNum] = checked; saveState(); }
+    }
+
+    function renderAvailability() {
+      const weeks = activeWeeks();
+      document.getElementById('avail-thead-row').innerHTML = '<th style="width:140px;">隊員</th>' + weeks.map(w => `
+        <th class="center ${w.fullBand ? 'week-col-fb' : ''}">
+          第 ${w.num} 週 ${w.fullBand ? '<span class="badge badge-fb">Full Band</span>' : ''}
+          ${w.label ? `<span class="small-note">${escapeHtml(w.label)}</span>` : ''}
+        </th>
+      `).join('');
+      const tbody = document.getElementById('avail-tbody');
+      if (state.members.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${weeks.length + 1}" class="center muted">未有隊員</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.members.map(m => `<tr>
+        <td><strong>${escapeHtml(m.name)}</strong></td>
+        ${weeks.map(w => `<td class="center ${w.fullBand ? 'week-col-fb' : ''}"><input type="checkbox" style="width:18px;height:18px;cursor:pointer;" ${m.avail[w.num] !== false ? 'checked' : ''} onchange="toggleAvail('${m.id}', ${w.num}, this.checked)" /></td>`).join('')}
+      </tr>`).join('');
+    }
+
+    function toggleWeek5(checked) { state.hasWeek5 = checked; saveState(); renderAll(); }
+    function toggleFullBand(weekNum, checked) {
+      const w = state.weeks.find(x => x.num === weekNum);
+      if (w) { w.fullBand = checked; if (checked) w.required['和唱'] = true; saveState(); renderWeeks(); }
+    }
+    function updateWeekLabel(weekNum, val) { const w = state.weeks.find(x => x.num === weekNum); if (w) { w.label = val; saveState(); } }
+    function toggleWeekRole(weekNum, role, checked) { const w = state.weeks.find(x => x.num === weekNum); if (w) { w.required[role] = checked; saveState(); } }
+
+    function renderWeeks() {
+      document.getElementById('toggle-week5').checked = state.hasWeek5;
+      document.getElementById('weeks-tbody').innerHTML = activeWeeks().map(w => {
+        const rolesHtml = ROLES.map(r => `<label class="chip-label ${w.required[r] ? 'primary-checked' : ''}"><input type="checkbox" ${w.required[r] ? 'checked' : ''} onchange="toggleWeekRole(${w.num}, '${r}', this.checked)" />${r}</label>`).join('');
+        return `<tr class="${w.fullBand ? 'week-col-fb' : ''}">
+          <td><strong>第 ${w.num} 週</strong></td>
+          <td class="center"><label style="cursor:pointer;"><input type="checkbox" ${w.fullBand ? 'checked' : ''} onchange="toggleFullBand(${w.num}, this.checked)" /> Full Band</label></td>
+          <td><input type="text" value="${escapeAttr(w.label || '')}" placeholder="例如：12/6 主日" onchange="updateWeekLabel(${w.num}, this.value)" style="width:100%;" /></td>
+          <td><div class="role-chip-group">${rolesHtml}</div></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function addRule() {
+      const a = document.getElementById('rule-a').value, b = document.getElementById('rule-b').value;
+      const type = document.getElementById('rule-type').value, reason = document.getElementById('rule-reason').value.trim();
+      if (!a || !b || a === b) return alert('請揀兩位唔同隊員');
+      state.rules.push({ id: uid(), a, b, type, reason });
+      document.getElementById('rule-reason').value = '';
+      saveState(); renderRules();
+    }
+    function deleteRule(id) { state.rules = state.rules.filter(r => r.id !== id); saveState(); renderRules(); }
+    function saveGeneralRemarks(val) { state.generalRemarks = val; saveState(); }
+
+    function renderRules() {
+      const opts = state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+      document.getElementById('rule-a').innerHTML = opts;
+      document.getElementById('rule-b').innerHTML = opts;
+      document.getElementById('general-remarks').value = state.generalRemarks || '';
+      const tbody = document.getElementById('rules-tbody');
+      if (state.rules.length === 0) { tbody.innerHTML = '<tr><td colspan="4" class="center muted">未有配搭限制。</td></tr>'; return; }
+      tbody.innerHTML = state.rules.map(r => {
+        const ma = state.members.find(m => m.id === r.a), mb = state.members.find(m => m.id === r.b);
+        const badge = r.type === 'hard' ? '<span class="badge badge-danger">不可同場</span>' : '<span class="badge badge-warn">盡量避免</span>';
+        return `<tr><td><strong>${escapeHtml(ma ? ma.name : '?')}</strong> × <strong>${escapeHtml(mb ? mb.name : '?')}</strong></td><td>${badge}</td><td>${escapeHtml(r.reason || '-')}</td><td class="center"><button class="btn btn-danger btn-sm" onclick="deleteRule('${r.id}')">刪除</button></td></tr>`;
+      }).join('');
+    }
+
+    function hasRuleBetween(idA, idB, typeFilter) {
+      return state.rules.find(r => (typeFilter ? r.type === typeFilter : true) && ((r.a === idA && r.b === idB) || (r.a === idB && r.b === idA)));
+    }
+
+    function generateSchedule() {
+      const newSched = {}, totalCount = {};
+      state.members.forEach(m => totalCount[m.id] = 0);
+      const roleOrder = ['鼓', '司琴', '吉他', '領詩', 'PowerPoint (音響)', '和唱'];
+      activeWeeks().forEach(w => {
+        const assigned = [];
+        roleOrder.forEach(role => {
+          if (!w.required[role] && !(role === '和唱' && w.fullBand)) return;
+          const candidates = state.members.filter(m => m.avail[w.num] !== false && !assigned.includes(m.id) && (m.primary.includes(role) || m.backup.includes(role)) && !assigned.some(o => !!hasRuleBetween(m.id, o, 'hard')));
+          if (!candidates.length) return;
+          candidates.sort((a, b) => {
+            const aSoft = assigned.some(o => !!hasRuleBetween(a.id, o, 'soft')) ? 1 : 0;
+            const bSoft = assigned.some(o => !!hasRuleBetween(b.id, o, 'soft')) ? 1 : 0;
+            if (aSoft !== bSoft) return aSoft - bSoft;
+            const aPri = a.primary.includes(role) ? 0 : 1, bPri = b.primary.includes(role) ? 0 : 1;
+            return aPri !== bPri ? aPri - bPri : (totalCount[a.id] || 0) - (totalCount[b.id] || 0);
+          });
+          const chosen = candidates[0];
+          newSched[`${w.num}-${role}`] = chosen.id;
+          assigned.push(chosen.id);
+          totalCount[chosen.id] = (totalCount[chosen.id] || 0) + 1;
+        });
+      });
+      state.schedule = newSched;
+      saveState();
+      renderSchedule();
+    }
+
+    function setManualAssign(weekNum, role, memberId) {
+      const key = `${weekNum}-${role}`;
+      if (!memberId) delete state.schedule[key]; else state.schedule[key] = memberId;
+      saveState(); renderSchedule();
+    }
+    function clearSchedule() { state.schedule = {}; saveState(); renderSchedule(); }
+
+    function validateSchedule() {
+      const errors = [], warns = [], cellFlags = {};
+      activeWeeks().forEach(w => {
+        const assigned = [];
+        ROLES.forEach(role => {
+          const key = `${w.num}-${role}`, mId = state.schedule[key];
+          if (!mId) {
+            if (w.required[role] && role !== '和唱') errors.push(`第 ${w.num} 週嘅「${role}」仲未有人。`);
+            else if (role === '和唱' && w.fullBand) warns.push(`第 ${w.num} 週係 Full Band，目前未有「和唱」。`);
+            return;
+          }
+          const m = state.members.find(x => x.id === mId);
+          if (!m) return;
+          if (m.avail[w.num] === false) { errors.push(`第 ${w.num} 週：${m.name} 唔得閒。`); cellFlags[key] = 'danger'; }
+          if (!m.primary.includes(role) && !m.backup.includes(role)) { warns.push(`第 ${w.num} 週：${m.name} 未勾選「${role}」。`); if (!cellFlags[key]) cellFlags[key] = 'warn'; }
+          assigned.push({ role, id: mId, name: m.name, key });
+        });
+        for (let i = 0; i < assigned.length; i++) {
+          for (let j = i + 1; j < assigned.length; j++) {
+            const rule = hasRuleBetween(assigned[i].id, assigned[j].id);
+            if (rule) {
+              if (rule.type === 'hard') { errors.push(`第 ${w.num} 週不可同場：${assigned[i].name} × ${assigned[j].name}`); cellFlags[assigned[i].key] = cellFlags[assigned[j].key] = 'danger'; }
+              else { warns.push(`第 ${w.num} 週盡量避免：${assigned[i].name} × ${assigned[j].name}`); if (!cellFlags[assigned[i].key]) cellFlags[assigned[i].key] = 'warn'; if (!cellFlags[assigned[j].key]) cellFlags[assigned[j].key] = 'warn'; }
+            }
+          }
+        }
+      });
+      return { errors, warns, cellFlags };
+    }
+
+    function renderSchedule() {
+      const weeks = activeWeeks();
+      const { errors, warns, cellFlags } = validateSchedule();
+      let alertHtml = '';
+      if (Object.keys(state.schedule).length > 0 && !errors.length && !warns.length) alertHtml += `<div class="alert-box alert-ok">✅ 時間表冇衝突！</div>`;
+      if (errors.length) alertHtml += `<div class="alert-box alert-danger"><ul>${errors.map(e => `<li>${escapeHtml(e)}</li>`).join('')}</ul></div>`;
+      if (warns.length) alertHtml += `<div class="alert-box alert-warn"><ul>${warns.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul></div>`;
+      document.getElementById('schedule-alerts').innerHTML = alertHtml;
+
+      document.getElementById('schedule-thead').innerHTML = `<tr><th style="width:150px;">崗位</th>${weeks.map(w => `<th class="center ${w.fullBand ? 'week-col-fb' : ''}">第 ${w.num} 週 ${w.fullBand ? '<span class="badge badge-fb">Full Band</span>' : ''}${w.label ? `<span class="small-note">${escapeHtml(w.label)}</span>` : ''}</th>`).join('')}</tr>`;
+      document.getElementById('schedule-tbody').innerHTML = ROLES.map(role => `<tr><td><strong>${role}</strong></td>${weeks.map(w => {
+        const key = `${w.num}-${role}`, currentId = state.schedule[key] || '', flag = cellFlags[key];
+        const tdClass = `${w.fullBand ? 'week-col-fb' : ''} ${flag === 'danger' ? 'cell-danger' : flag === 'warn' ? 'cell-warn' : ''}`;
+        const optionsHtml = ['<option value="">-- 未安排 --</option>'].concat(state.members.map(m => `<option value="${m.id}" ${currentId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}${m.primary.includes(role) ? ' ★' : (m.backup.includes(role) ? ' (後備)' : '')}${m.avail[w.num] === false ? ' (唔得閒)' : ''}</option>`)).join('');
+        return `<td class="${tdClass}"><select style="width:100%;" onchange="setManualAssign(${w.num}, '${role}', this.value)">${optionsHtml}</select></td>`;
+      }).join('')}</tr>`).join('');
+
+      const counts = {};
+      state.members.forEach(m => counts[m.id] = 0);
+      Object.values(state.schedule).forEach(mId => { if (counts[mId] !== undefined) counts[mId]++; });
+      document.getElementById('member-stats').innerHTML = state.members.map(m => `<div class="stat-pill"><strong>${escapeHtml(m.name)}</strong>：${counts[m.id] || 0} 次</div>`).join('') || '<span class="muted">未有隊員</span>';
+    }
+
+    function copyWhatsApp() {
+      const sundays = getSundaysInMonth(state.year, state.month);
+      const fifth = sundays[4];
+      const lines = [`【敬拜隊服侍時間表｜${state.year}年${state.month}月】`, fifth ? `（本月有第 5 個禮拜日：${fifth.month}月${fifth.day}號）` : '（本月冇第五個禮拜日）'];
+      activeWeeks().forEach(w => {
+        lines.push(`\n▶ 第 ${w.num} 週${w.label ? ` (${w.label})` : ''}${w.fullBand ? ' [Full Band]' : ''}`);
+        ROLES.forEach(role => {
+          const mId = state.schedule[`${w.num}-${role}`];
+          if (!w.required[role] && !mId) return;
+          const m = state.members.find(x => x.id === mId);
+          lines.push(`- ${role.replace(' (音響)', '')}：${m ? m.name : '（待定）'}`);
+        });
+      });
+      if (state.generalRemarks) lines.push(`\n備註：${state.generalRemarks}`);
+      navigator.clipboard.writeText(lines.join('\n')).then(() => alert('已複製時間表！')).catch(() => prompt('請手動複製：', lines.join('\n')));
+    }
+
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s])); }
+    function escapeAttr(str) { return escapeHtml(str); }
+
+    function renderAll() {
+      document.getElementById('roster-year').value = state.year;
+      document.getElementById('roster-month').value = state.month;
+      renderSundayInfo();
+      renderMembers();
+      renderAvailability();
+      renderWeeks();
+      renderRules();
+      renderSchedule();
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
