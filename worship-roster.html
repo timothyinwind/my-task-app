@@ -5,6 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>敬拜隊編更系統</title>
   <style>
+/* 讓手機版排表可以左右滑動，唔會壓扁下拉選單 */
+#schedule-table {
+  min-width: 720px;
+}
+
+#schedule-table th:first-child,
+#schedule-table td:first-child {
+  position: sticky;
+  left: 0;
+  background: #ffffff;
+  z-index: 2;
+  min-width: 110px;
+  box-shadow: 1px 0 0 var(--border);
+}
+
+#schedule-table th:first-child {
+  background: #f9fafb;
+  z-index: 3;
+}
+
+#schedule-table td select {
+  width: 100%;
+  min-width: 120px;
+  padding: 6px 8px;
+}
+
     :root {
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
