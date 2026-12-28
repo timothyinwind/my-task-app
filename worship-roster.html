@@ -753,22 +753,83 @@
       document.getElementById('member-stats').innerHTML = state.members.map(m => `<div class="stat-pill"><strong>${escapeHtml(m.name)}</strong>：${counts[m.id] || 0} 次</div>`).join('') || '<span class="muted">未有隊員</span>';
     }
 
-    function copyWhatsApp() {
-      const sundays = getSundaysInMonth(state.year, state.month);
-      const fifth = sundays[4];
-      const lines = [`【敬拜隊服侍時間表｜${state.year}年${state.month}月】`, fifth ? `（本月有第 5 個禮拜日：${fifth.month}月${fifth.day}號）` : '（本月冇第五個禮拜日）'];
-      activeWeeks().forEach(w => {
-        lines.push(`\n▶ 第 ${w.num} 週${w.label ? ` (${w.label})` : ''}${w.fullBand ? ' [Full Band]' : ''}`);
-        ROLES.forEach(role => {
-          const mId = state.schedule[`${w.num}-${role}`];
-          if (!w.required[role] && !mId) return;
-          const m = state.members.find(x => x.id === mId);
-          lines.push(`- ${role.replace(' (音響)', '')}：${m ? m.name : '（待定）'}`);
-        });
-      });
-      if (state.generalRemarks) lines.push(`\n備註：${state.generalRemarks}`);
-      navigator.clipboard.writeText(lines.join('\n')).then(() => alert('已複製時間表！')).catch(() => prompt('請手動複製：', lines.join('\n')));
+
+
+
+
+
+
+
+
+
+
+
+
+function copyWhatsApp() {
+  const sundays = getSundaysInMonth(state.year, state.month);
+  const weeks = activeWeeks();
+
+  // 搵出邊個禮拜係 Full Band，並計算「前一個禮拜日」作為月會及 Full Band 練習日
+  const practiceDays = [];
+  weeks.forEach((w, idx) => {
+    if (w.fullBand && idx > 0 && sundays[idx - 1]) {
+      practiceDays.push(sundays[idx - 1]); // 例如第 4 週 Full Band -> 第 3 週日練習
     }
+  });
+
+  const practiceWeekNums = new Set(practiceDays.map(d => d.weekNum));
+  const roleEmoji = {
+    '領詩': '🎤',
+    '司琴': '🎹',
+    '吉他': '🎸',
+    '鼓': '🥁',
+    'PowerPoint (音響)': '💻',
+    '和唱': '和唱'
+  };
+  const order = ['領詩', '和唱', '司琴', '吉他', '鼓', 'PowerPoint (音響)'];
+
+  const lines = [`各位，以下為${state.month}月份事奉安排👇🏻`, ''];
+
+  weeks.forEach((w, idx) => {
+    const s = sundays[idx];
+    const dateStr = s ? `${s.day}/${s.month}` : `第${w.num}週`;
+    const isPracticeDay = s && practiceWeekNums.has(s.weekNum);
+    const dateDisplay = isPracticeDay ? `${dateStr}*` : dateStr;
+
+    const parts = [];
+    order.forEach(role => {
+      const mId = state.schedule[`${w.num}-${role}`];
+      if (!mId) return;
+      const m = state.members.find(x => x.id === mId);
+      const name = m ? m.name : '（待定）';
+      if (role === '和唱') {
+        parts.push(`*和唱: ${name}*`);
+      } else {
+        parts.push(`${roleEmoji[role]}: ${name}`);
+      }
+    });
+
+    lines.push(`${dateDisplay}  ${parts.join('  ')}`);
+  });
+
+  lines.push('');
+
+  if (practiceDays.length > 0) {
+    const pDates = practiceDays.map(d => `${d.day}/${d.month}`).join('、');
+    lines.push(`${pDates} 為月會並設有full band 練習，敬請留意預留時間出席☺️☺️  如有改動可儘快通知我🙇🏻‍♀️🙇🏻‍♀️`);
+  } else {
+    lines.push(`如有改動可儘快通知我🙇🏻‍♀️🙇🏻‍♀️`);
+  }
+
+  if (state.generalRemarks) {
+    lines.push(`\n備註：${state.generalRemarks}`);
+  }
+
+  const text = lines.join('\n');
+  navigator.clipboard.writeText(text)
+    .then(() => alert('已複製 WhatsApp 格式時間表！'))
+    .catch(() => prompt('請手動複製以下內容：', text));
+}
 
     function escapeHtml(str) { return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s])); }
     function escapeAttr(str) { return escapeHtml(str); }
